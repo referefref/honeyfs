@@ -1,0 +1,18 @@
+linux (6.1.148-1) bookworm; urgency=medium
+
+  * Generate kernel ABI name suffix automatically if not configured
+
+ -- Salvatore Bonaccorso <carnil@debian.org>  Tue, 26 Aug 2025 22:35:21 +0200
+
+linux (6.1.147-1) bookworm-security; urgency=high
+
+  * Bump ABI to 38
+
+ -- Salvatore Bonaccorso <carnil@debian.org>  Sat, 02 Aug 2025 15:13:02 +0200
+
+linux (6.1.140-1) bookworm-security; urgency=high
+
+  * Bump ABI to 37
+
+ -- Salvatore Bonaccorso <carnil@debian.org>  Thu, 22 May 2025 20:32:07 +0200
+

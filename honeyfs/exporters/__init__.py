@@ -69,24 +69,40 @@ def entry_meta(e: Entry) -> dict:
     return d
 
 
-def finalise_dir_mtimes(tree: Tree, now: int) -> None:
-    """A directory's mtime is at least the newest entry directly inside it."""
-    newest: dict = {}
-    for e in tree:
-        if e.path == "/":
+def finalise_dir_mtimes(tree: Tree, now: int, floor: Optional[int] = None) -> None:
+    """Give every directory an mtime that follows from what is in it.
+
+    A directory's mtime changes when an entry is created in it, not when something
+    deeper down changes. So a directory gets the newest of: its own recorded time,
+    the files and links directly inside it, and the creation time (oldest content)
+    of each subdirectory. A container such as a share root therefore lies between
+    its oldest and newest content. A directory with nothing dated in it takes
+    floor (default: the oldest time in the tree), never 0 (1970).
+    """
+    ents = tree.entries
+    if floor is None:
+        dated = [e.mtime for e in ents.values() if e.mtime > 0 and e.kind != "dir"] or                 [e.mtime for e in ents.values() if e.mtime > 0]
+        floor = min(dated) if dated else now - 30 * 86400
+    children: dict = {}
+    for path, e in ents.items():
+        if path != "/":
+            children.setdefault(e.parent, []).append(e)
+    created: dict = {}
+    dirs = [p for p, e in ents.items() if e.kind == "dir"]
+    for path in sorted(dirs, key=lambda p: -(0 if p == "/" else p.count("/"))):
+        e = ents[path]
+        own = min(e.mtime, now) if e.mtime > 0 else 0
+        if path in ("/proc", "/sys", "/dev") or path.startswith(("/proc/", "/sys/", "/dev/")):
+            e.mtime = e.mtime or floor
+            created[path] = e.mtime
             continue
-        par = e.parent
-        if e.kind in ("file", "link") or e.kind == "dir":
-            newest[par] = max(newest.get(par, 0), e.mtime if e.kind != "dir" else min(e.mtime, now))
-    for path in sorted(tree.entries, key=lambda p: -p.count("/")):
-        e = tree.entries[path]
-        if e.kind == "dir" and path not in ("/proc", "/sys", "/dev"):
-            m = newest.get(path)
-            if m and m > e.mtime:
-                e.mtime = min(m, now)
-            par = e.parent
-            if path != "/":
-                newest[par] = max(newest.get(par, 0), e.mtime)
+        direct = [min(c.mtime, now) for c in children.get(path, []) if c.kind != "dir" and c.mtime > 0]
+        subs = [created[c.path] for c in children.get(path, []) if c.kind == "dir" and created.get(c.path)]
+        inside = direct + subs
+        newest = max(inside + [own]) if inside or own else 0
+        e.mtime = newest or floor
+        oldest = min(inside + ([own] if own else [])) if inside or own else e.mtime
+        created[path] = min(oldest, e.mtime)
 
 
 def export_dir(tree: Tree, dest: Path, sidecar: Path, stub_mode: str = "header", extra_meta: Optional[dict] = None) -> dict:
@@ -148,6 +164,12 @@ def export_tar(tree: Tree, dest: Path, root_name: str = "", max_stub: int = MAX_
     with tarfile.open(dest, "w:gz", format=tarfile.GNU_FORMAT) as tf:
         for e in tree:
             if e.path == "/":
+                if root_name:
+                    # the top folder itself, so that extraction does not stamp it with today's date
+                    ti = tarfile.TarInfo(root_name.rstrip("/"))
+                    ti.type, ti.mode, ti.mtime = tarfile.DIRTYPE, e.mode & 0o7777, e.mtime
+                    ti.uid, ti.gid, ti.uname, ti.gname = max(0, e.uid), max(0, e.gid), e.owner[:31], e.group[:31]
+                    tf.addfile(ti)
                 continue
             if e.is_stub and e.size > max_stub:
                 if omitted is not None:

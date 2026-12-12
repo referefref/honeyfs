@@ -9,10 +9,11 @@ cpu: "ARMv7 Processor rev 5 (v7l)"
 cowrie_arch: linux-arm-lsb
 models: [IPC-B2140, IPC-D3220, IPC-T4250, NC-2131, IPC-B5841, IPC-D2342]
 hostname_styles: ["IPCAM-{mac}", "{model}", "ipcam"]
+# each component carries its release date; a firmware build only uses components released before it
 generations:
-  - {busybox: ["1.20.2", "1.22.1"], kernel: ["3.4.35", "3.10.14"], gcc: "4.8.3", libc: "uClibc 0.9.33.2", dropbear: "2014.63", from: 2014-06-01, to: 2017-12-31}
-  - {busybox: ["1.26.2", "1.29.3"], kernel: ["4.9.37", "4.9.129"], gcc: "7.3.0", libc: "uClibc-ng 1.0.31", dropbear: "2018.76", from: 2018-01-01, to: 2020-12-31}
-  - {busybox: ["1.31.1", "1.34.1"], kernel: ["4.19.91", "5.10.110"], gcc: "8.3.0", libc: "musl 1.2.2", dropbear: "2020.81", from: 2021-01-01, to: 2023-12-31}
-  - {busybox: ["1.36.1"], kernel: ["5.10.186", "6.1.55"], gcc: "12.2.0", libc: "musl 1.2.4", dropbear: "2022.83", from: 2023-09-01, to: 2025-06-30}
+  - {busybox: [["1.20.2", 2012-07-02], ["1.22.1", 2014-01-20]], kernel: [["3.4.35", 2013-03-03], ["3.10.14", 2013-10-01]], gcc: "4.8.3", libc: "uClibc 0.9.33.2", dropbear: "2014.63", dropbear_date: 2014-02-19, from: 2014-06-01, to: 2017-12-31}
+  - {busybox: [["1.26.2", 2017-01-10], ["1.29.3", 2018-09-09]], kernel: [["4.9.37", 2017-07-12], ["4.9.129", 2018-09-26]], gcc: "7.3.0", libc: "uClibc-ng 1.0.31", dropbear: "2018.76", dropbear_date: 2018-02-27, from: 2018-04-01, to: 2020-12-31}
+  - {busybox: [["1.31.1", 2019-10-25], ["1.34.1", 2021-09-30]], kernel: [["4.19.91", 2019-12-21], ["5.10.110", 2022-04-08]], gcc: "8.3.0", libc: "musl 1.2.2", dropbear: "2020.81", dropbear_date: 2020-10-29, from: 2021-02-01, to: 2023-12-31}
+  - {busybox: [["1.36.1", 2023-05-19]], kernel: [["5.10.186", 2023-06-28], ["6.1.55", 2023-09-23]], gcc: "12.2.0", libc: "musl 1.2.4", dropbear: "2022.83", dropbear_date: 2022-11-14, from: 2023-10-15, to: 2025-06-30}
 mem_mb: [64, 128, 256]
 flash_mb: [16, 32, 64]

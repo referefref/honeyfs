@@ -1,0 +1,41 @@
+{
+ "total_size": 5,
+ "start": 0,
+ "entries": [
+  {
+   "source_package_version": "5.15.0-87.97",
+   "pocket": "Security",
+   "status": "Superseded",
+   "date_published": "2023-10-19T13:38:37.604042+00:00",
+   "date_created": "2023-10-19T13:27:31.628927+00:00"
+  },
+  {
+   "source_package_version": "5.15.0-87.97",
+   "pocket": "Updates",
+   "status": "Superseded",
+   "date_published": "2023-10-19T11:03:59.499223+00:00",
+   "date_created": "2023-10-19T10:58:45.529401+00:00"
+  },
+  {
+   "source_package_version": "5.15.0-86.96",
+   "pocket": "Security",
+   "status": "Superseded",
+   "date_published": "2023-10-04T08:38:37.994777+00:00",
+   "date_created": "2023-10-04T08:07:56.474502+00:00"
+  },
+  {
+   "source_package_version": "5.15.0-86.96",
+   "pocket": "Updates",
+   "status": "Superseded",
+   "date_published": "2023-10-03T21:24:05.836679+00:00",
+   "date_created": "2023-10-03T20:40:56.367393+00:00"
+  },
+  {
+   "source_package_version": "5.15.0-86.96",
+   "pocket": "Proposed",
+   "status": "Superseded",
+   "date_published": "2023-09-23T00:34:08.606770+00:00",
+   "date_created": "2023-09-23T00:11:23.450462+00:00"
+  }
+ ]
+}

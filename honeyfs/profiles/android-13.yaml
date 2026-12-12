@@ -5,12 +5,11 @@ description: Android 13 phone (named model, per-seed build and patch level)
 roles: [mobile-device]
 sdk: 33
 release: "13"
-kernel_base: ["5.10.157", "5.10.177", "5.15.94"]
+kernel_base: ["5.10.157", "5.10.177"]
 kernel_tag: android13
-patch_from: 2023-03-05
-patch_to: 2024-03-05
+# Pixel models: one build id per monthly release from Google's factory image list (the id
+# carries the patch month); other brands need an explicit builds list with real values
+ga: 2022-08-15
 models:
-  - {brand: google, manufacturer: Google, model: Pixel 7, device: panther, product: panther, build_ids: [TQ3A.230805.001, TQ2A.230505.002, TP1A.221105.002]}
-  - {brand: google, manufacturer: Google, model: Pixel 6a, device: bluejay, product: bluejay, build_ids: [TQ3A.230901.001, TQ2A.230505.002]}
-  - {brand: samsung, manufacturer: samsung, model: SM-S911B, device: dm1q, product: dm1qxeea, build_ids: [TP1A.220624.014]}
-  - {brand: samsung, manufacturer: samsung, model: SM-A546B, device: a54x, product: a54xnseea, build_ids: [TP1A.220624.014]}
+  - {brand: google, manufacturer: Google, model: Pixel 7, device: panther, product: panther, build_ids: [[TD1A.220804.009.A2, 8940162], [TD1A.220804.031, 9071314], [TD1A.221105.001, 9104446], [TQ1A.221205.011, 9244662], [TQ1A.230105.001.A2, 9325585], [TQ1A.230205.002, 9471150], [TQ2A.230305.008, 9595452], [TQ2A.230405.003.E1, 9802792], [TQ2A.230505.002, 9891397], [TQ3A.230605.012, 10204971], [TQ3A.230705.001, 10216780], [TQ3A.230805.001, 10316531], [TQ3A.230901.001, 10750268]]}
+  - {brand: google, manufacturer: Google, model: Pixel 7 Pro, device: cheetah, product: cheetah, build_ids: [[TD1A.220804.009.A2, 8940162], [TD1A.220804.031, 9071314], [TD1A.221105.001, 9104446], [TQ1A.221205.011, 9244662], [TQ1A.230105.002, 9325679], [TQ1A.230205.002, 9471150], [TQ2A.230305.008.C1, 9619669], [TQ2A.230405.003.E1, 9802792], [TQ2A.230505.002, 9891397], [TQ3A.230605.012, 10204971], [TQ3A.230705.001, 10216780], [TQ3A.230805.001, 10316531], [TQ3A.230901.001, 10750268]]}

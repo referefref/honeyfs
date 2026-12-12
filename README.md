@@ -14,7 +14,7 @@ honeyfs validate ./out
 ## How it works
 
 1. **World model.** The seed decides an organisation (name, domains, region and time zone, departments, 25 to 180 employees with titles, usernames, emails and phone numbers, managers, projects, customers, suppliers and a timeline). Every output shares it.
-2. **Persona.** For a host, the profile and role add the machine: hostname in one of several naming schemes, network and peer servers, install, update and boot dates, kernel and build strings drawn from real ranges for that release, hardware, users (picked from the organisation's staff) and the software stack.
+2. **Persona.** For a host, the profile and role add the machine: hostname in one of several naming schemes, network and peer servers, install, update and boot dates, then version strings that fit them: the point release, kernel (version, build number and build date as one row of a per-distribution table), OpenSSH and OpenSSL package revisions current at the last update, hardware, users (picked from the organisation's staff) and the software stack.
 3. **Rendering.** Structured and system files are written from templates, never by a model: passwd, group, shadow (hashes in the right format that are hashes of nothing), hostname, hosts, os-release, fstab, sshd_config, crontabs, /proc files, service configuration, logs with rotations, shell histories, SSH keys and lures.
 4. **Documents.** Free text (notes, runbooks, memos, meeting notes, READMEs, emails) comes from built-in offline generators, or from a language model if you configure one. Model replies are cleaned and checked (no code fences, preambles, refusals, placeholders or invented internal names), retried, and replaced by the offline text if they still fail.
 5. **Metadata.** Every entry has an owner, group, mode, size and mtime: system files around the install date, package files at build dates, configuration edits later, user files in office hours in the persona's time zone, logs recent with older rotations behind them, binaries as size-only stubs of realistic sizes.
@@ -37,7 +37,7 @@ honeyfs generate --os ubuntu-22.04 --role file-server --seed fs7 --out ./fs7 \
 
 OpenAI: set `OPENAI_API_KEY` and use `--llm openai --model gpt-4o-mini`. Anthropic: set `ANTHROPIC_API_KEY` and use `--llm anthropic` (default model `claude-opus-5-5`; the native Messages API is called directly). Model use is limited to free-text documents; everything structural stays deterministic.
 
-Model settings: `--llm-max-calls` (budget, default 40), `--llm-concurrency` (default 2), `--llm-timeout`, `--llm-retries`, `--llm-max-tokens`. Replies are cached by a hash of the request in `~/.cache/honeyfs` (or `%LOCALAPPDATA%\honeyfs\cache`), never inside the output; `--cache-dir` or `--no-cache` change that. With a model, output is only as repeatable as the model; offline output is fully deterministic for a given `--seed` and `--now`.
+Model settings: `--llm-max-calls` (budget, default 40), `--llm-concurrency` (default 2), `--llm-timeout`, `--llm-retries`, `--llm-max-tokens`. Replies are cached by a hash of the request in `~/.cache/honeyfs` (or `%LOCALAPPDATA%\honeyfs\cache`), never inside the output; `--cache-dir` or `--no-cache` change that. The summary counts rejected replies, back end errors and documents written offline because the call budget ran out, each on its own. With a model, output is only as repeatable as the model; offline output is fully deterministic for a given `--seed` and `--now`.
 
 `--size small|medium|large` controls the volume (staff, documents, log lines, binaries); `--depth` limits nesting of project trees; `--now` fixes the reference time (the default is the current hour).
 
@@ -151,7 +151,21 @@ place:            # optional: limit where each kind goes, by lure kind
 
 ## Adding a profile
 
-Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new `id`, and change the data: releases with dates and kernel ranges, os-release text, OpenSSH version range, package versions, system users and groups. Files for a family are rendered by `honeyfs/render/<family>.py`; a new release of an existing family usually needs no code. Use `--profiles-dir DIR` to load profiles from elsewhere.
+Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new `id`, and change the data: point releases with dates, the dated kernel table (`kernels`), os-release text, dated OpenSSH and OpenSSL revisions, package versions, system users and groups. Every row of a dated table must be a real release with its real date; honeyfs only ever reports rows from these tables. Files for a family are rendered by `honeyfs/render/<family>.py`; a new release of an existing family usually needs no code. Use `--profiles-dir DIR` to load profiles from elsewhere.
+
+## Maintainers: refreshing the version tables
+
+The dated tables in the profiles (kernels, point releases, OpenSSH and OpenSSL revisions, Windows UBRs, macOS builds, Pixel builds, BusyBox component dates) are filled from vendor sources by `scripts/update_tables.py`. It is a maintainer tool: it is not installed with the package, and honeyfs never uses the network while generating.
+
+```
+python scripts/update_tables.py --dry-run           # fetch and print what would change
+python scripts/update_tables.py                     # fetch and rewrite the tables in place
+python scripts/update_tables.py --only ubuntu,windows
+```
+
+It adds a row only when a vendor source names the version and gives its date, never extrapolates, keeps rows already present (a source that disagrees with one replaces it, and the summary says so) and prints a summary of the changes. Sources: Launchpad and changelogs.ubuntu.com (Ubuntu kernels and OpenSSH), Ubuntu ISO listings (point releases), Debian package changelogs and `dists/bookworm/ChangeLog`, Rocky Linux package and ISO listings, Alpine `releases.json` and the aports history on gitlab.alpinelinux.org, OpenSSL's NEWS.md (release dates in version strings), Microsoft release health pages, Apple's software update catalogue, Google's factory image list, busybox.net, kernel.org and the Dropbear change log. Two sources are opt-in: the Pixel list sits behind Google's terms for that page (`--accept-google-image-terms`), and `gdmf.apple.com` needs Apple's root certificate (`--apple-ca FILE`). The parsers are tested on saved snippets in `tests/fixtures/update_tables`, without network.
+
+Where a source gives no exact time, the table uses the closest real date it has: Ubuntu kernels carry the upload time from the kernel changelog, Rocky kernels the package date in the repository, Alpine kernels the date of the upgrade commit, and Ubuntu and Rocky point releases the date of the ISO image (a few days before the announcement; dates already in a table are kept). Debian changed to automatic kernel ABI names with 6.1.148-1, after which the changelog no longer shows the ABI, so the Debian kernel table stops at 6.1.0-38. A host updated after the last row of a table reports that last row, which looks a few months behind on patches.
 
 ## Known limits
 
@@ -161,6 +175,7 @@ Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new 
 - Standalone content (`honeyfs content`) names internal servers from the organisation; on a host it uses that host's peers. The two can name different servers for the same seed.
 - PowerPoint decks need python-pptx; without it they are skipped.
 - Determinism holds offline; with a model, replies depend on the model even with a fixed seed.
+- Some version details have no public source and are derived per build, the same for every seed: a Pixel build's `ro.build.date` (placed 20 to 50 days before its patch month) and the sublevel and hash of its kernel, the build host number in Ubuntu's `/proc/version`, and BusyBox firmware version and build strings.
 
 ## Legacy
 

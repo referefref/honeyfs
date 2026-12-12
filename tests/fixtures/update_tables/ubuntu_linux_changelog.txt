@@ -1,0 +1,14 @@
+linux (5.15.0-87.97) jammy; urgency=medium
+
+  * (entries trimmed)
+
+
+ -- Thadeu Lima de Souza Cascardo <cascardo@canonical.com>  Mon, 02 Oct 2023 16:33:48 -0300
+
+linux (5.15.0-86.96) jammy; urgency=medium
+
+  * (entries trimmed)
+
+
+ -- Stefan Bader <stefan.bader@canonical.com>  Wed, 20 Sep 2023 09:32:27 +0200
+

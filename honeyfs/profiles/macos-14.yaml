@@ -4,8 +4,28 @@ description: macOS 14 Sonoma laptop
 roles: [dev-workstation]
 product_name: macOS
 marketing: Sonoma
+# a Mac reports the newest release published before its last software update
+ga: 2023-09-26
 releases:
+  - {version: "14.0", build: "23A344", darwin: "23.0.0", date: 2023-09-26}
+  - {version: "14.1", build: "23B74", darwin: "23.1.0", date: 2023-10-25}
+  - {version: "14.1.1", build: "23B81", darwin: "23.1.0", date: 2023-11-07}
+  - {version: "14.1.2", build: "23B92", darwin: "23.1.0", date: 2023-11-30}
+  - {version: "14.2", build: "23C64", darwin: "23.2.0", date: 2023-12-11}
+  - {version: "14.2.1", build: "23C71", darwin: "23.2.0", date: 2023-12-19}
+  - {version: "14.3", build: "23D56", darwin: "23.3.0", date: 2024-01-22}
+  - {version: "14.3.1", build: "23D60", darwin: "23.3.0", date: 2024-02-08}
+  - {version: "14.4", build: "23E214", darwin: "23.4.0", date: 2024-03-07}
+  - {version: "14.4.1", build: "23E224", darwin: "23.4.0", date: 2024-03-25}
+  - {version: "14.5", build: "23F79", darwin: "23.5.0", date: 2024-05-13}
+  - {version: "14.6", build: "23G80", darwin: "23.6.0", date: 2024-07-29}
   - {version: "14.6.1", build: "23G93", darwin: "23.6.0", date: 2024-08-07}
   - {version: "14.7", build: "23H124", darwin: "23.6.0", date: 2024-09-16}
   - {version: "14.7.1", build: "23H222", darwin: "23.6.0", date: 2024-10-28}
+  - {version: "14.7.2", build: "23H311", darwin: "23.6.0", date: 2024-12-11}
+  - {version: "14.7.3", build: "23H417", darwin: "23.6.0", date: 2025-01-27}
+  - {version: "14.7.4", build: "23H420", darwin: "23.6.0", date: 2025-02-10}
+  - {version: "14.7.5", build: "23H527", darwin: "23.6.0", date: 2025-03-31}
+  - {version: "14.7.6", build: "23H626", darwin: "23.6.0", date: 2025-05-12}
+  - {version: "14.8.9", build: "23J631", darwin: "23.6.0", date: 2026-08-24}
 models: [["MacBook Pro", "Mac15,3"], ["MacBook Pro", "Mac14,7"], ["MacBook Air", "Mac14,2"], ["MacBook Air", "Mac15,12"]]

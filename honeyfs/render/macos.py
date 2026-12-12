@@ -51,7 +51,7 @@ def render(ctx: Ctx, profile: dict) -> None:
         t.add_link(f"/{name}", tgt, own=root_o, mtime=ins())
     t.add_file("/System/Library/CoreServices/SystemVersion.plist", plist({"BuildID": r.hexstr(8).upper() + "-" + r.hexstr(4).upper(), "ProductBuildVersion": p.extra["macos_build"],
                "ProductCopyright": "1983-2024 Apple Inc.", "ProductName": "macOS", "ProductUserVisibleVersion": p.point, "ProductVersion": p.point,
-               "iOSSupportVersion": "18.1" if p.point.startswith("15") else "17.6"}), mode=0o644, own=root_o, mtime=ctx.clock.update(), category="stock")
+               "iOSSupportVersion": "18.1" if p.point.startswith("15") else "17.6"}), mode=0o644, own=root_o, mtime=p.extra["os_update_ts"] + r.randint(60, 1800), category="stock")
     admin = p.admin()
     computer = f"{admin.first}'s {p.extra['model_name']}"
     local = p.hostname
@@ -118,5 +118,5 @@ def render(ctx: Ctx, profile: dict) -> None:
             nm = r.pick([f"Screenshot {p.zone.local(ts):%Y-%m-%d at %H.%M.%S}.png", f"IMG_{r.randint(1000, 9999)}.HEIC", f"invoice-{r.randint(1000, 9999)}.pdf", "Docker.dmg", f"{r.pick(p.world.projects).name} diagram.png" if p.world.projects else "diagram.png"])
             t.add_stub(f"{home}/{'Desktop' if nm.startswith('Screenshot') else 'Downloads'}/{nm}", r.randint(80000, 9000000), mode=0o644, magic="zero", own=o, mtime=ts, category="user")
     t.mkdirs("/private/var/log", mode=0o755, own=root_o, mtime=ins())
-    t.add_file("/private/var/log/install.log", "".join(f"{p.zone.local(ts):%Y-%m-%d %H:%M:%S%z} {p.hostname} softwareupdated[{r.randint(300, 900)}]: SUOSUServiceDaemon: Install of macOS {p.point} completed\n" for ts in p.updates[-3:]),
-               mode=0o640, own=admin_o, mtime=p.updates[-1], category="log")
+    t.add_file("/private/var/log/install.log", "".join(f"{p.zone.local(ts):%Y-%m-%d %H:%M:%S%z} {p.hostname} softwareupdated[{r.randint(300, 900)}]: SUOSUServiceDaemon: Install of macOS {ver} completed\n" for ts, ver in p.extra["os_history"][-3:]),
+               mode=0o640, own=admin_o, mtime=p.extra["os_history"][-1][0] + 900 if p.extra["os_history"] else p.extra["os_update_ts"], category="log")

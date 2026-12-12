@@ -7,6 +7,7 @@ is then rendered from this one object, so they all agree with each other.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import ipaddress
 import re
 from dataclasses import asdict, dataclass, field
@@ -223,9 +224,143 @@ def make_username(first: str, last: str, style: str) -> str:
 
 
 def _date(d: Any) -> dt.date:
+    if isinstance(d, dt.datetime):
+        return d.date()
     if isinstance(d, dt.date):
         return d
-    return dt.date.fromisoformat(str(d))
+    return dt.date.fromisoformat(str(d)[:10])
+
+
+def when_ts(v: Any) -> int:
+    """Epoch seconds (UTC) for a YAML date, datetime or 'YYYY-MM-DD[ HH:MM:SS]' string."""
+    if isinstance(v, dt.datetime):
+        return int((v if v.tzinfo else v.replace(tzinfo=dt.timezone.utc)).timestamp())
+    if isinstance(v, dt.date):
+        return date_to_ts(v)
+    s = str(v).strip()
+    if len(s) > 10:
+        return int(dt.datetime.fromisoformat(s.replace("T", " ")).replace(tzinfo=dt.timezone.utc).timestamp())
+    return date_to_ts(dt.date.fromisoformat(s))
+
+
+def stable_int(key: str) -> int:
+    """A number fixed by the key alone, so one release always carries the same details whatever the seed."""
+    return int(hashlib.sha256(key.encode("utf-8")).hexdigest()[:15], 16)
+
+
+def latest_dated(items: list, cutoff: int, key) -> Any:
+    """The newest item whose date is at or before cutoff, or None."""
+    best = None
+    for it in items:
+        if key(it) <= cutoff and (best is None or key(it) >= key(best)):
+            best = it
+    return best
+
+
+def dated_choice(rng: Rng, items: list, cutoff: int, margin: int = 14 * DAY) -> tuple:
+    """(value, release ts) of a component released at least margin before cutoff; the oldest one if none was."""
+    rows = [(x[0], when_ts(x[1])) if isinstance(x, (list, tuple)) else (x, 0) for x in items]
+    ok = [r for r in rows if r[1] + margin <= cutoff]
+    if ok:
+        return rng.pick(ok)
+    return min(rows, key=lambda r: r[1])
+
+
+def kernel_table(profile: dict, releases: list) -> list:
+    """Kernel builds sorted by date, each with '_ts'. Profiles without a 'kernels' table
+    (older custom profiles) get one derived from the 'abi' ranges of their releases."""
+    out = []
+    if profile.get("kernels"):
+        for k in profile["kernels"]:
+            e = dict(k)
+            e["_ts"] = when_ts(e.pop("date"))
+            out.append(e)
+    else:
+        for i, rel in enumerate(releases):
+            a_lo, a_hi = rel.get("abi", [1, 1])
+            start = date_to_ts(_date(rel["date"])) - 10 * DAY
+            end = date_to_ts(_date(releases[i + 1]["date"])) - 10 * DAY if i + 1 < len(releases) else start + 180 * DAY
+            n = max(1, a_hi - a_lo + 1)
+            for j, abi in enumerate(range(a_lo, a_hi + 1)):
+                e = {"abi": abi, "build": abi + 7, "kmaj": rel.get("kmaj", 0), "el": rel.get("el", ""),
+                     "_ts": start + (end - start) * j // n + 50000}
+                if "upstream" in rel:
+                    u_lo, u_hi = rel["upstream"]
+                    e["upstream"] = int(u_lo + (u_hi - u_lo) * j / max(1, n - 1))
+                out.append(e)
+    if not out:
+        raise ValueError(f"profile {profile.get('id')!r} has no kernel table")
+    return sorted(out, key=lambda e: e["_ts"])
+
+
+def kernel_fits(k: dict, point: str) -> bool:
+    """A RHEL-family kernel built for minor release N (el9_N) only runs on N or later."""
+    m = re.match(r"el\d+_(\d+)", str(k.get("el", "")))
+    pm = re.match(r"\d+\.(\d+)", point or "")
+    return not (m and pm) or int(m.group(1)) <= int(pm.group(1))
+
+
+def series_start(profile: dict, fam: str, releases: list, abuilds: list) -> Optional[int]:
+    """Earliest date a machine of this profile can have been installed."""
+    c = []
+    if profile.get("ga"):
+        c.append(when_ts(profile["ga"]))
+    if releases:
+        c.append(date_to_ts(_date(releases[0]["date"])))
+    if fam == "windows":
+        c.append(ubr_anchors(profile)[0][1])
+    if fam == "linux":
+        if profile.get("kernels"):
+            c.append(min(when_ts(k["date"]) for k in profile["kernels"]) + 2 * DAY)
+        o = profile.get("openssh") or {}
+        for rows in (o.get("n_dates"), o.get("openssl")):
+            if isinstance(rows, list) and rows:
+                c.append(min(when_ts(r[1]) for r in rows))
+    if abuilds:
+        c.append(abuilds[0]["patch_ts"] + 7 * DAY)
+    return max(c) if c else None
+
+
+def ubr_anchors(profile: dict) -> list:
+    """[(ubr, ts)] for a Windows profile; an old [lo, hi] pair is read as two listed updates, at GA and a year later."""
+    u = profile["ubr"]
+    if u and isinstance(u[0], (list, tuple)):
+        return sorted(((int(a), when_ts(b)) for a, b in u), key=lambda x: x[1])
+    start = when_ts(profile["ga"]) if profile.get("ga") else date_to_ts(dt.date(2023, 1, 1))
+    return [(int(u[0]), start), (int(u[1]), start + 365 * DAY)]
+
+
+def ubr_at(anchors: list, ts: int, lag: int = 0) -> tuple:
+    """(UBR, release ts) of the newest listed update released at or before ts, or lag updates older.
+    Only listed updates are used: nothing is interpolated or extrapolated."""
+    done = [a for a in anchors if a[1] <= ts] or anchors[:1]
+    return done[max(0, len(done) - 1 - lag)]
+
+
+def android_builds(profile: dict, amodel: dict) -> list:
+    """Every OS build of one phone model, oldest first.
+
+    Pixel models list [build id, incremental] pairs from Google's factory image list; the id
+    carries the patch month (patch level YYYY-MM-05). No public source gives a Pixel build's
+    ro.build.date, so it is placed 20 to 50 days before the patch month, fixed per build.
+    Other brands need an explicit 'builds' list of {id, inc, patch, date} taken from real firmware."""
+    out = []
+    for e in amodel.get("builds") or []:
+        out.append({"id": e["id"], "inc": str(e["inc"]), "patch": str(_date(e["patch"])),
+                    "patch_ts": date_to_ts(_date(e["patch"])), "build_ts": when_ts(e["date"])})
+    for entry in amodel.get("build_ids") or []:
+        bid, inc = (entry[0], str(entry[1])) if isinstance(entry, (list, tuple)) else (entry, None)
+        ymd = bid.split(".")[1]
+        d = dt.date(2000 + int(ymd[:2]), int(ymd[2:4]), int(ymd[4:6]))
+        patch = dt.date(d.year, d.month, 5)
+        h = stable_int(f"{amodel['model']}/{bid}")
+        if inc is None:  # older custom profiles without incrementals
+            inc = str(10000000 + (h >> 20) % 3000000)
+        out.append({"id": bid, "patch": f"{patch:%Y-%m-%d}", "patch_ts": date_to_ts(patch),
+                    "build_ts": date_to_ts(d) - (20 + h % 31) * DAY - (h >> 8) % DAY, "inc": inc})
+    if not out:
+        raise ValueError(f"model {amodel.get('model')!r} has no builds")
+    return sorted(out, key=lambda b: (b["patch_ts"], b["id"]))
 
 
 def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None,
@@ -413,27 +548,37 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
             dns = [gateway] if rnet.chance(0.5) else [take(2, 9), take(2, 9)]
 
     # -- dates -----------------------------------------------------------
+    # The install and update history is decided first; every version string
+    # below is then taken from dated tables so that nothing reports a release
+    # published after the moment it could have been installed.
     rt = root.child("dates")
-    rel = None
-    releases = profile.get("releases") or []
+    rk = root.child("kernel")
     now_date = dt.datetime.fromtimestamp(now, tz=dt.timezone.utc).date()
-    usable = [x for x in releases if _date(x["date"]) <= now_date - dt.timedelta(days=60)]
-    if releases:
-        rel = rt.pick(usable or releases[:1])
-    rel_ts = date_to_ts(_date(rel["date"])) if rel else now - 700 * DAY
-    lo = max(rel_ts + 2 * DAY, now - 900 * DAY)
+    releases = sorted(profile.get("releases") or [], key=lambda x: _date(x["date"]))
+    amodel = None
+    abuilds: list = []
+    if fam == "android":
+        amodel = next(m for m in profile["models"] if (m["model"].replace(" ", "-") == hostname or hostname.endswith(m["model"].split("-")[-1][:4])))
+        abuilds = android_builds(profile, amodel)
+    ga_ts = series_start(profile, fam, releases, abuilds)
+    lo = max((ga_ts or 0) + 2 * DAY, now - 900 * DAY)
     hi = now - 90 * DAY
     if lo > hi:
-        lo = hi - 30 * DAY
+        hi = max(hi, min(lo + 30 * DAY, now - 10 * DAY))
+        lo = min(lo, hi)
     install_ts = rt.randint(lo, hi)
     zone = Zone(tzname, tzoff)
     d = zone.local(install_ts)
     install_ts = int(d.replace(hour=rt.randint(9, 16), minute=rt.randint(0, 59), second=rt.randint(0, 59)).timestamp())
+    # most machines are patched until recently; some were left alone months ago
+    up_end = now - 2 * DAY
+    if fam in ("linux", "windows") and rt.chance(0.15):
+        up_end = max(install_ts + 40 * DAY, now - rt.randint(120, 420) * DAY)
     updates = []
     t = install_ts
     while True:
         t += rt.randint(9, 60) * DAY
-        if t > now - 2 * DAY:
+        if t > up_end:
             break
         ld = zone.local(t)
         updates.append(int(ld.replace(hour=rt.randint(8, 19), minute=rt.randint(0, 59)).timestamp()))
@@ -442,10 +587,17 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
     uptime = rt.randint(2, 95) * DAY + rt.randint(0, DAY)
     boot_ts = max(updates[-1] + 600, now - uptime) if rt.chance(0.7) else now - uptime
     boot_ts = min(boot_ts, now - 3600)
+    last_up = updates[-1]
+
+    def installed_at(ts: int) -> int:
+        """First moment (install or an update) at which something published at ts could be installed."""
+        later = [u for u in [install_ts] + updates if u >= ts]
+        return min(later) if later else last_up
 
     # -- kernel and OS strings -------------------------------------------
-    rk = root.child("kernel")
     os_name = profile.get("name", profile.get("product", profile.get("product_name", fam)))
+    rel = latest_dated(releases, last_up, lambda x: date_to_ts(_date(x["date"]))) or (releases[0] if releases else None)
+    rel_ts = date_to_ts(_date(rel["date"])) if rel else (ga_ts or now - 700 * DAY)
     point = rel["point"] if rel and "point" in rel else str(profile.get("version_id", ""))
     codename = (rel or {}).get("codename", profile.get("codename", ""))
     kernel_release = kernel_build = kernel_line = ""
@@ -453,23 +605,24 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
     extra: dict[str, Any] = {}
     if fam == "linux":
         kp = profile["kernel"]
-        kb_lo = max(rel_ts + 10 * DAY, install_ts - 120 * DAY)
-        kb_hi = max(kb_lo + DAY, min(boot_ts - 3 * DAY, now - 7 * DAY))
-        kbuild_ts = rk.randint(kb_lo, kb_hi)
-        a_lo, a_hi = rel.get("abi", [1, 1])
-        span = max(1, kb_hi - rel_ts)
-        frac = min(1.0, max(0.0, (kbuild_ts - rel_ts) / span))
-        abi = int(a_lo + (a_hi - a_lo) * frac)
-        fmt = dict(abi=abi, build=abi + rk.randint(1, 12), kmaj=rel.get("kmaj", 0), el=rel.get("el", ""),
-                   date=dt.datetime.fromtimestamp(kbuild_ts, tz=dt.timezone.utc), n=rk.randint(1, 120))
-        if "upstream" in rel:
-            u_lo, u_hi = rel["upstream"]
-            fmt["upstream"] = int(u_lo + (u_hi - u_lo) * frac)
-        kernel_release = kp["release"].format(**fmt)
-        kernel_build = kp["build"].format(**fmt)
-        builder = kp.get("builder", "builder@localhost").format(**fmt)
+        table = kernel_table(profile, releases)
+        # the running kernel is the newest one installed before the last boot
+        kcut = max([u for u in updates if u <= boot_ts] + [install_ts])
+        cands = [k for k in table if k["_ts"] + 2 * DAY <= kcut and kernel_fits(k, point)]
+        kidx = table.index(cands[-1]) if cands else 0
+        kent = table[kidx]
+
+        def kfmt(ent: dict) -> tuple:
+            f = {k: v for k, v in ent.items() if not k.startswith("_")}
+            f["date"] = dt.datetime.fromtimestamp(ent["_ts"], tz=dt.timezone.utc)
+            rel_s = kp["release"].format(**f)
+            f.setdefault("n", 1 + stable_int(f"{profile['id']}/{rel_s}") % 120)
+            return rel_s, kp["build"].format(**f), kp.get("builder", "builder@localhost").format(**f)
+        kernel_release, kernel_build, builder = kfmt(kent)
         kernel_line = (f"Linux version {kernel_release} ({builder}) ({kp.get('gcc', 'gcc')}) {kernel_build}")
-        extra["kernel_build_ts"] = kbuild_ts
+        extra["kernel_build_ts"] = kent["_ts"]
+        if kidx > 0:
+            extra["kernel_prev"] = [kfmt(table[kidx - 1])[0], table[kidx - 1]["_ts"]]
         extra["os_release"] = profile.get("os_release", "").format(point=point, codename=codename)
         extra["issue"] = profile.get("issue", "").format(point=point, codename=codename)
         extra["issue_net"] = profile.get("issue_net", "").format(point=point, codename=codename)
@@ -477,6 +630,7 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
             if k in profile:
                 extra[k] = profile[k].format(point=point, codename=codename)
         os_pretty = re.search(r'PRETTY_NAME="([^"]+)"', extra["os_release"]).group(1)
+        extra["os_update_ts"] = installed_at(rel_ts)
     elif fam == "busybox":
         now_d = now_date
         gens = [g for g in profile["generations"] if _date(g["from"]) <= now_d - dt.timedelta(days=30)]
@@ -484,15 +638,18 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
         g_from = date_to_ts(_date(gen["from"]))
         g_to = min(date_to_ts(_date(gen["to"])), now - 30 * DAY)
         fw_ts = rk.randint(g_from, max(g_from + DAY, g_to))
-        bb = rk.pick(gen["busybox"])
-        kver = rk.pick(gen["kernel"])
+        # components are only built into firmware after they were released
+        bb, bb_ts = dated_choice(rk, gen["busybox"], fw_ts)
+        kver, k_ts = dated_choice(rk, gen["kernel"], fw_ts)
+        db_ts = date_to_ts(_date(gen["dropbear_date"])) if gen.get("dropbear_date") else 0
+        fw_ts = min(max(fw_ts, bb_ts + 14 * DAY, k_ts + 14 * DAY, db_ts + 14 * DAY), now - 30 * DAY)
         fwd = dt.datetime.fromtimestamp(fw_ts, tz=dt.timezone.utc)
         bb_build = fwd - dt.timedelta(days=rk.randint(0, 3), seconds=rk.randint(0, 40000))
         extra.update(busybox=bb, busybox_build=bb_build.strftime("%Y-%m-%d %H:%M:%S UTC"),
                      firmware_ts=fw_ts, libc=gen["libc"], dropbear=gen["dropbear"], gcc=gen["gcc"],
                      model=next((m for m in profile.get("models", []) if m in hostname), rk.pick(profile.get("models", ["X"]))),
                      fw_version=f"V{rk.randint(1, 3)}.{rk.randint(0, 9)}.{rk.randint(0, 30)} Build {fwd:%y%m%d}",
-                     flash_mb=rk.pick(profile.get("flash_mb", [16])))
+                     flash_mb=rk.pick(profile.get("flash_mb", [16])), busybox_release_ts=bb_ts, kernel_release_ts=k_ts)
         kernel_release = kver
         kernel_build = f"#{rk.randint(1, 9)} {'SMP ' if rk.chance(0.5) else ''}{fwd:%a %b %d %H:%M:%S UTC %Y}"
         kernel_line = (f"Linux version {kver} (builder@buildhost) (gcc version {gen['gcc']} ({gen['libc'].split()[0]} toolchain)) "
@@ -504,41 +661,59 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
         os_pretty = f"BusyBox v{bb}"
         os_name = "BusyBox"
         point = bb
+        extra["os_update_ts"] = install_ts
     elif fam == "windows":
-        ubr_lo, ubr_hi = profile["ubr"]
-        frac = (now - install_ts) / max(1, 900 * DAY)
-        ubr = int(ubr_hi - (ubr_hi - ubr_lo) * min(1.0, frac * 0.5) - rk.randint(0, 40))
-        extra.update(build=profile["build"], ubr=max(ubr_lo, ubr), display_version=profile.get("display_version", ""),
+        anchors = ubr_anchors(profile)
+        t = last_up
+        if profile.get("end_of_updates"):
+            t = min(t, date_to_ts(_date(profile["end_of_updates"])) + DAY)
+        # sometimes the last session installed the update before the newest one
+        ubr, pt = ubr_at(anchors, t, 1 if rk.chance(0.2) else 0)
+        extra.update(build=profile["build"], ubr=ubr, ubr_ts=pt, display_version=profile.get("display_version", ""),
                      product=profile["product"], edition_id=profile.get("edition_id", ""))
         os_pretty = profile["product"]
         point = f"10.0.{profile['build']}.{extra['ubr']}"
         machine = "AMD64"
+        extra["os_update_ts"] = installed_at(pt)
     elif fam == "android":
-        amodel = next(m for m in profile["models"] if (m["model"].replace(" ", "-") == hostname or hostname.endswith(m["model"].split("-")[-1][:4])))
-        bid = rk.pick(amodel["build_ids"])
-        p_lo, p_hi = date_to_ts(_date(profile["patch_from"])), min(date_to_ts(_date(profile["patch_to"])), now - 20 * DAY)
-        patch = dt.datetime.fromtimestamp(rk.randint(p_lo, max(p_lo, p_hi)), tz=dt.timezone.utc)
-        patch_s = f"{patch:%Y-%m}-05" if rk.chance(0.7) else f"{patch:%Y-%m}-01"
-        inc = str(rk.randint(10000000, 12999999)) if amodel["brand"] == "google" else f"{amodel['model'].split('-')[1]}XXU{rk.randint(1, 5)}{rk.pick('ABCD')}{rk.pick('WXYZ')}{rk.pick('ABCDEFGHIJKL')}{rk.randint(1, 9)}"
-        kb = rk.pick(profile["kernel_base"])
-        kernel_release = f"{kb}-{profile['kernel_tag']}-{rk.randint(9, 11)}-g{rk.hexstr(12)}"
+        cands = [b for b in abuilds if b["patch_ts"] + 7 * DAY <= last_up]
+        if cands:
+            b = cands[-2] if len(cands) > 1 and rk.chance(0.25) else cands[-1]
+        else:
+            b = abuilds[0]
+        os_ts = installed_at(b["patch_ts"] + 7 * DAY)
+        bid, inc, patch_s = b["id"], b["inc"], b["patch"]
+        kb = profile["kernel_base"][stable_int(amodel["model"]) % len(profile["kernel_base"])]
+        kh = stable_int(f"{amodel['model']}/{bid}/{inc}")
+        kernel_release = f"{kb}-{profile['kernel_tag']}-{9 + kh % 3}-g{(kh >> 4) & 0xFFFFFFFFFFFF:012x}"
         machine = "aarch64"
         point = profile["release"]
         os_pretty = f"Android {point} ({amodel['manufacturer']} {amodel['model']})"
-        install_ts = max(install_ts, int(patch.timestamp()) + rk.randint(2, 40) * DAY)
-        install_ts = min(install_ts, now - 15 * DAY)
-        updates = sorted(set([install_ts] + [u for u in updates if u > install_ts]))
-        boot_ts = max(boot_ts, install_ts + DAY)
+        boot_ts = min(max(boot_ts, os_ts + 300), now - 3600)
         extra.update(android=amodel, build_id=bid, incremental=inc, patch=patch_s, sdk=profile["sdk"],
+                     build_ts=b["build_ts"], patch_ts=b["patch_ts"], os_update_ts=os_ts,
                      fingerprint=f"{amodel['brand']}/{amodel['product']}/{amodel['device']}:{point}/{bid}/{inc}:user/release-keys",
                      serial=rk.chars(12 if amodel["brand"] == "google" else 11, "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"))
-        if inc.isdigit():
-            pass
     else:  # macos
-        relm = rk.pick([x for x in profile["releases"] if _date(x["date"]) <= now_date - dt.timedelta(days=20)]
-                       or profile["releases"][:1])
+        mrels = releases or sorted(profile["releases"], key=lambda x: _date(x["date"]))
+        cands = [x for x in mrels if date_to_ts(_date(x["date"])) + DAY <= last_up]
+        if cands:
+            relm = cands[-2] if len(cands) > 1 and rk.chance(0.2) else cands[-1]
+        else:
+            relm = mrels[0]
+        rel_ts = date_to_ts(_date(relm["date"]))
+        os_ts = installed_at(rel_ts + DAY)
+        history = []
+        for u in [install_ts] + updates:
+            if u > os_ts:
+                break
+            v = latest_dated([x for x in mrels if _date(x["date"]) <= _date(relm["date"])], u - DAY,
+                             lambda x: date_to_ts(_date(x["date"])))
+            if v and (not history or history[-1][1] != v["version"]):
+                history.append([u, v["version"]])
         point = relm["version"]
-        extra.update(macos_build=relm["build"], darwin=relm["darwin"], marketing=profile.get("marketing", ""))
+        extra.update(macos_build=relm["build"], darwin=relm["darwin"], marketing=profile.get("marketing", ""),
+                     os_update_ts=os_ts, os_history=history, macos_release_ts=rel_ts)
         kernel_release = relm["darwin"]
         machine = "arm64"
         os_pretty = f"macOS {profile.get('marketing', '')} {point}".replace("  ", " ")
@@ -751,9 +926,18 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
     ssh_version = ssh_banner = openssl = ""
     if fam == "linux":
         o = profile["openssh"]
-        n_lo, n_hi = o.get("n", [0, 0])
-        ssh_version = o["version"].format(n=rs.randint(n_lo, n_hi))
+        if o.get("n_dates"):
+            # package revision current at the last update
+            row = latest_dated(o["n_dates"], last_up, lambda x: when_ts(x[1])) or o["n_dates"][0]
+            n = row[0]
+        else:
+            n_lo, n_hi = o.get("n", [0, 0])  # older custom profiles
+            n = rs.randint(n_lo, n_hi)
+        ssh_version = o["version"].format(n=n)
         openssl = o.get("openssl", "")
+        if isinstance(openssl, list):
+            row = latest_dated(openssl, last_up, lambda x: when_ts(x[1])) or openssl[0]
+            openssl = row[0]
         ssh_banner = "SSH-2.0-" + ssh_version.replace(" ", " ", 1)
     elif fam == "busybox":
         ssh_version = f"Dropbear SSH multi-purpose v{extra['dropbear']}"

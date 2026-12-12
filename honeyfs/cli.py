@@ -59,11 +59,20 @@ def cmd_generate(args) -> int:
     print(f"honeyfs: {p.hostname} ({p.os_pretty}, {p.role}) seed {p.seed}: {len(res.tree.entries)} entries, "
           f"{len(res.lures.records)} lures, documents {res.doc_stats.llm_ok} from the model and {res.doc_stats.offline} offline")
     if backend.enabled:
-        print(f"honeyfs: model calls {backend.calls}, cache hits {backend.cache_hits}, rejected replies {res.doc_stats.llm_rejected}")
+        print(model_summary(backend, res.doc_stats))
     for k, v in outputs.items():
         if k not in ("cowrie_info", "content"):
             print(f"  {k}: {v}")
     return 0
+
+
+def model_summary(backend, st) -> str:
+    """Model use: rejected replies, back end errors and an exhausted call budget, each reported on its own."""
+    line = (f"honeyfs: model calls {backend.calls}, cache hits {backend.cache_hits}, rejected replies {st.replies_rejected}"
+            f" ({st.llm_rejected} documents with no usable reply), back end errors {st.llm_failed}")
+    if st.budget_exhausted:
+        line += f"; call budget of {backend.max_calls} used up, {st.llm_budget} documents written offline"
+    return line
 
 
 def cmd_content(args) -> int:

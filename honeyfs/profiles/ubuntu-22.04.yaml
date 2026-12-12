@@ -9,15 +9,94 @@ name: Ubuntu
 version_id: "22.04"
 codename: jammy
 codename_long: Jammy Jellyfish
+# point releases: a host reports the newest one published before its last update
 releases:
-  - {point: "22.04.3", date: 2023-08-10, abi: [79, 91]}
-  - {point: "22.04.4", date: 2024-02-22, abi: [97, 117]}
-  - {point: "22.04.5", date: 2024-09-12, abi: [119, 131]}
+  - {point: "22.04.1", date: 2022-08-09}
+  - {point: "22.04.2", date: 2023-02-17}
+  - {point: "22.04.3", date: 2023-08-10}
+  - {point: "22.04.4", date: 2024-02-22}
+  - {point: "22.04.5", date: 2024-09-12}
 kernel:
   release: "5.15.0-{abi}-generic"
   build: "#{build}-Ubuntu SMP {date:%a %b %d %H:%M:%S UTC %Y}"
   gcc: "gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38"
   builder: "buildd@lcy02-amd64-{n:03d}"
+# kernel builds: one row per published package (from scripts/update_tables.py), so a version
+# always has the same build number and date; the persona runs the newest one installed before its last boot
+kernels:
+  - {abi: 17, build: 17, date: "2022-01-13 16:11:21"}
+  - {abi: 18, build: 18, date: "2022-01-21 12:32:27"}
+  - {abi: 22, build: 22, date: "2022-02-08 09:48:49"}
+  - {abi: 23, build: 23, date: "2022-03-11 10:24:13"}
+  - {abi: 25, build: 25, date: "2022-03-30 15:28:11"}
+  - {abi: 27, build: 28, date: "2022-04-14 04:46:57"}
+  - {abi: 30, build: 31, date: "2022-05-05 09:45:39"}
+  - {abi: 33, build: 34, date: "2022-05-18 13:11:00"}
+  - {abi: 35, build: 36, date: "2022-05-21 00:43:49"}
+  - {abi: 37, build: 39, date: "2022-06-01 17:49:43"}
+  - {abi: 39, build: 42, date: "2022-06-09 14:36:27"}
+  - {abi: 40, build: 43, date: "2022-06-15 12:14:21"}
+  - {abi: 41, build: 44, date: "2022-06-22 12:42:28"}
+  - {abi: 43, build: 46, date: "2022-07-12 08:51:03"}
+  - {abi: 46, build: 49, date: "2022-08-04 17:16:56"}
+  - {abi: 47, build: 51, date: "2022-08-10 07:49:40"}
+  - {abi: 48, build: 54, date: "2022-08-26 09:12:42"}
+  - {abi: 50, build: 56, date: "2022-09-20 09:17:11"}
+  - {abi: 52, build: 58, date: "2022-10-13 07:40:20"}
+  - {abi: 53, build: 59, date: "2022-10-17 18:36:48"}
+  - {abi: 56, build: 62, date: "2022-11-22 15:08:58"}
+  - {abi: 57, build: 63, date: "2022-11-24 13:06:05"}
+  - {abi: 58, build: 64, date: "2023-01-05 11:07:03"}
+  - {abi: 60, build: 66, date: "2023-01-20 13:42:28"}
+  - {abi: 67, build: 74, date: "2023-02-22 14:01:11"}
+  - {abi: 69, build: 76, date: "2023-03-17 16:56:55"}
+  - {abi: 70, build: 77, date: "2023-03-21 09:08:08"}
+  - {abi: 71, build: 78, date: "2023-04-18 08:37:02"}
+  - {abi: 72, build: 79, date: "2023-04-18 14:42:38"}
+  - {abi: 75, build: 82, date: "2023-06-06 22:50:32"}
+  - {abi: 76, build: 83, date: "2023-06-15 17:47:18"}
+  - {abi: 79, build: 86, date: "2023-07-10 13:33:56"}
+  - {abi: 83, build: 92, date: "2023-08-14 09:05:34"}
+  - {abi: 86, build: 96, date: "2023-09-20 07:32:27"}
+  - {abi: 88, build: 98, date: "2023-10-02 13:40:31"}
+  - {abi: 91, build: 101, date: "2023-11-14 10:47:55"}
+  - {abi: 94, build: 104, date: "2024-01-09 14:51:37"}
+  - {abi: 100, build: 110, date: "2024-02-02 13:05:20"}
+  - {abi: 102, build: 112, date: "2024-03-05 15:22:39"}
+  - {abi: 105, build: 115, date: "2024-04-15 08:38:15"}
+  - {abi: 106, build: 116, date: "2024-04-16 14:11:14"}
+  - {abi: 112, build: 122, date: "2024-05-23 07:20:33"}
+  - {abi: 116, build: 126, date: "2024-07-01 09:13:30"}
+  - {abi: 118, build: 128, date: "2024-07-05 08:53:52"}
+  - {abi: 121, build: 131, date: "2024-08-09 08:15:16"}
+  - {abi: 122, build: 132, date: "2024-08-29 12:23:02"}
+  - {abi: 125, build: 135, date: "2024-09-27 12:49:00"}
+  - {abi: 126, build: 136, date: "2024-11-06 09:28:09"}
+  - {abi: 127, build: 137, date: "2024-11-08 13:48:16"}
+  - {abi: 128, build: 138, date: "2024-11-30 18:12:45"}
+  - {abi: 130, build: 140, date: "2024-12-18 17:19:08"}
+  - {abi: 131, build: 141, date: "2025-01-10 17:45:15"}
+  - {abi: 133, build: 144, date: "2025-02-07 17:44:33"}
+  - {abi: 135, build: 146, date: "2025-02-14 12:34:34"}
+  - {abi: 138, build: 148, date: "2025-03-14 14:32:05"}
+  - {abi: 140, build: 150, date: "2025-04-12 05:33:00"}
+  - {abi: 142, build: 152, date: "2025-05-19 10:17:06"}
+  - {abi: 144, build: 157, date: "2025-06-16 06:39:56"}
+  - {abi: 152, build: 162, date: "2025-07-23 09:19:03"}
+  - {abi: 156, build: 166, date: "2025-08-08 23:40:31"}
+  - {abi: 160, build: 170, date: "2025-10-01 09:49:04"}
+  - {abi: 163, build: 173, date: "2025-10-14 17:35:50"}
+  - {abi: 164, build: 174, date: "2025-11-14 16:49:39"}
+  - {abi: 170, build: 180, date: "2026-01-09 15:51:02"}
+  - {abi: 173, build: 183, date: "2026-03-06 13:14:08"}
+  - {abi: 176, build: 186, date: "2026-03-11 13:57:02"}
+  - {abi: 186, build: 196, date: "2026-06-20 15:49:31"}
+  - {abi: 191, build: 201, date: "2026-08-07 17:50:07"}
+  - {abi: 198, build: 208, date: "2026-09-04 09:53:05"}
+  - {abi: 202, build: 212, date: "2026-10-15 12:20:14"}
+  - {abi: 203, build: 213, date: "2026-10-23 12:46:27"}
+  - {abi: 204, build: 214, date: "2026-11-06 00:38:10"}
+  - {abi: 208, build: 218, date: "2026-12-02 17:21:28"}
 os_release: |
   PRETTY_NAME="Ubuntu {point} LTS"
   NAME="Ubuntu"
@@ -34,8 +113,8 @@ os_release: |
 issue: "Ubuntu {point} LTS \\n \\l\n\n"
 issue_net: "Ubuntu {point} LTS\n"
 openssh:
-  version: "OpenSSH_8.9p1 Ubuntu-3ubuntu0.{n}"
-  n: [4, 13]
+  version: "OpenSSH_8.9p1 Ubuntu-{n}"
+  n_dates: [["3", 2022-03-11T22:59:01.874585], ["3ubuntu0.1", 2023-01-10T19:48:39.860011], ["3ubuntu0.3", 2023-07-24T17:28:36.739156], ["3ubuntu0.4", 2023-09-14T15:54:41.633022], ["3ubuntu0.5", 2023-12-19T13:40:41.058545], ["3ubuntu0.6", 2024-01-03T18:05:39.808154], ["3ubuntu0.7", 2024-04-17T11:08:57.098357], ["3ubuntu0.10", 2024-07-01T09:15:41.177254], ["3ubuntu0.11", 2025-02-18T15:14:23.707337], ["3ubuntu0.13", 2025-04-24T12:34:50.396016], ["3ubuntu0.14", 2026-03-12T21:49:57.814556], ["3ubuntu0.15", 2026-04-29T11:45:57.656217], ["3ubuntu0.16", 2026-07-13T13:04:18.079003], ["3ubuntu0.17", 2026-09-03T12:34:43.449195], ["3ubuntu0.18", 2026-10-14T12:40:12.510198]]
   openssl: "OpenSSL 3.0.2 15 Mar 2022"
 hash: yescrypt
 merged_usr: true
