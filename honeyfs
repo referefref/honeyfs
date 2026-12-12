@@ -1,14 +1,29 @@
 #!/bin/bash
+# honeyfs: build a fake file system with a language model, for honeypots such as Cowrie.
+# Every folder and file is created inside the output directory and nowhere else.
 
-# Command line arguments
+set -uo pipefail
 
-USAGE () { echo -e "Usage: bash $0 [-o <Operating System Reference>] [-d <Maximum Folder Depth>] [-f <Maximum Folder Length>]\n" 1>&2; exit 1; }
-while getopts ":o:d:f:h" flag
+USAGE () {
+	echo -e "Usage: bash $0 -o <Operating System Reference> -d <Maximum Folder Depth> [-f <Maximum Folder Length>] [-O <Output Directory>]\n" 1>&2
+	echo "  -o  system to imitate, for example \"Ubuntu 22.04 file server\"" 1>&2
+	echo "  -d  folder levels to create (1 = top-level folders only)" 1>&2
+	echo "  -f  most entries per folder (default 10)" 1>&2
+	echo "  -O  output directory, created if needed (default ./honeyfs-out)" 1>&2
+	exit 1
+}
+
+maxFolderLength=10
+outDir="./honeyfs-out"
+OS=""
+maxDepth=""
+while getopts ":o:d:f:O:h" flag
 do
 	case "${flag}" in
 		o) OS=${OPTARG};;
 		d) maxDepth=${OPTARG};;
 		f) maxFolderLength=${OPTARG};;
+		O) outDir=${OPTARG};;
 		h) USAGE;;
 		\? ) USAGE;;
 		: ) USAGE;;
@@ -16,49 +31,76 @@ do
 done
 
 if [ -z "$OS" ] || [ -z "$maxDepth" ]; then USAGE; fi
+[[ "$maxDepth" =~ ^[1-9][0-9]*$ ]] || { echo "honeyfs: -d must be a whole number of 1 or more" >&2; exit 1; }
+[[ "$maxFolderLength" =~ ^[1-9][0-9]*$ ]] || { echo "honeyfs: -f must be a whole number of 1 or more" >&2; exit 1; }
 
-((maxDepth++))
-currentDepth=0
+# Find the chatgpt helper next to this script, or on the PATH
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -x "$here/chatgpt" ]; then CHATGPT="$here/chatgpt"; else CHATGPT="$(command -v chatgpt)" || { echo "honeyfs: chatgpt helper not found" >&2; exit 1; }; fi
 
-make_files () {
-# Loop through and create
-while read folder;
-do
-	if [ "$currentDepth" -ne "$maxDepth" ];
-	then
-		mkdir "$folder"
-		((currentDepth++))
-		# Create a list of files for this folder
-		cd "$folder"
-		chatgpt "Give an example directory listing for the folder $folder in a $OS file system, file names only, one per line, without explanatory text, where subfolders are prefixed with #" | awk 'NF' | head -n $maxFolderLength > files
-		while read file;
-		do
-			if [[ "$file" == *"#"* ]];
-			then
-				# It's a folder hopefully
-				echo "$file" | sed 's/#//g' > "$file"
-				folders=$(cat "$file")
-				make_files
-				rm "$file"
-			else
-				# It's a file!
-				chatgpt "For a file with the filename $file that exists in a folder $folder in a $OS file system, write example contents without explanatory text" > "$file"
-			fi		
-		done < files
-		rm files
-		cd ..
-	else
-		for depth in {1..${currentDepth}}
-		do
-			cd ..
-		done
-		currentDepth=0
-	fi
-done < "$folders"
+mkdir -p "$outDir" || exit 1
+outDir="$(cd "$outDir" && pwd -P)"
+
+# Ask the model; strip Markdown code fences from the reply. Fails if the call fails.
+ask () {
+	local reply
+	reply="$("$CHATGPT" "$1")" || return 1
+	printf '%s\n' "$reply" | sed '/^[[:space:]]*```/d'
 }
 
-# Create the root directory structure
-chatgpt "Give an exmaple of the root directory listing of a $OS file system, without explanatory text, file and folder names only, one folder per line, without any special characters" | awk 'NF' > rootDir
-folders="rootDir"
+# Turn one line of a model listing into a safe single path component (empty if unusable).
+# Removes list markers ("-", "*", "1.") and leading or trailing slashes; rejects "." and "..".
+clean_name () {
+	local name="$1"
+	name="$(printf '%s' "$name" | sed -E 's/^[[:space:]]*([-*+]|[0-9]+[.)])[[:space:]]+//; s/[[:space:]]+$//; s/^[[:space:]]+//; s#^/+##; s#/+$##; s/^`+//; s/`+$//')"
+	case "$name" in
+		""|.|..|*/*) return 0;;
+	esac
+	printf '%s' "${name:0:100}"
+}
 
-make_files
+# Refuse any path that does not resolve inside the output directory
+inside () {
+	local parent
+	parent="$(cd "$(dirname "$1")" 2>/dev/null && pwd -P)" || return 1
+	case "$parent/" in "$outDir"/*) return 0;; esac
+	return 1
+}
+
+# make_folder <path inside outDir> <path as shown to the model> <depth>
+make_folder () {
+	local dir="$1" shown="$2" depth="$3" listing line name isFolder
+	inside "$dir" || { echo "honeyfs: skipping $dir (outside $outDir)" >&2; return; }
+	mkdir -p "$dir" || return
+	echo "honeyfs: $shown"
+	listing="$(ask "Give an example directory listing for the folder $shown in a $OS file system, file names only, one per line, without explanatory text, where subfolders are prefixed with #")" || { echo "honeyfs: no listing for $shown" >&2; return; }
+	while IFS= read -r line; do
+		isFolder=0
+		if [[ "$line" == *"#"* ]] || [[ "$line" =~ /[[:space:]]*$ ]]; then isFolder=1; fi
+		name="$(clean_name "${line//#/}")"
+		[ -n "$name" ] || continue
+		# Models often repeat the folder's own name as its first entry
+		[ "$name" != "$(basename "$dir")" ] || continue
+		if [ "$isFolder" -eq 1 ]; then
+			if [ "$depth" -lt "$maxDepth" ]; then
+				make_folder "$dir/$name" "${shown%/}/$name" $((depth + 1))
+			else
+				mkdir -p "$dir/$name"
+			fi
+		else
+			inside "$dir/$name" || continue
+			ask "For a file with the filename $name that exists in a folder $shown in a $OS file system, write example contents without explanatory text" > "$dir/$name" || echo "honeyfs: no contents for ${shown%/}/$name" >&2
+		fi
+	done < <(printf '%s\n' "$listing" | awk 'NF' | head -n "$maxFolderLength")
+}
+
+# Create the root directory structure (kept in memory, not written to the output)
+rootListing="$(ask "Give an example of the root directory listing of a $OS file system, without explanatory text, file and folder names only, one folder per line, without any special characters")" || { echo "honeyfs: the model call failed" >&2; exit 1; }
+
+while IFS= read -r line; do
+	name="$(clean_name "${line//#/}")"
+	[ -n "$name" ] || continue
+	make_folder "$outDir/$name" "/$name" 1
+done < <(printf '%s\n' "$rootListing" | awk 'NF')
+
+echo "honeyfs: done, output in $outDir"
