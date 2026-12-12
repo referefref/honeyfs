@@ -1,0 +1,151 @@
+# Ubuntu 22.04 LTS (Jammy Jellyfish)
+id: ubuntu-22.04
+family: linux
+flavour: debian
+distro: ubuntu
+description: Ubuntu 22.04 LTS server
+roles: [web-server, database-server, file-server, dev-workstation, mail-server, ci-server]
+name: Ubuntu
+version_id: "22.04"
+codename: jammy
+codename_long: Jammy Jellyfish
+releases:
+  - {point: "22.04.3", date: 2023-08-10, abi: [79, 91]}
+  - {point: "22.04.4", date: 2024-02-22, abi: [97, 117]}
+  - {point: "22.04.5", date: 2024-09-12, abi: [119, 131]}
+kernel:
+  release: "5.15.0-{abi}-generic"
+  build: "#{build}-Ubuntu SMP {date:%a %b %d %H:%M:%S UTC %Y}"
+  gcc: "gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38"
+  builder: "buildd@lcy02-amd64-{n:03d}"
+os_release: |
+  PRETTY_NAME="Ubuntu {point} LTS"
+  NAME="Ubuntu"
+  VERSION_ID="22.04"
+  VERSION="{point} LTS (Jammy Jellyfish)"
+  VERSION_CODENAME=jammy
+  ID=ubuntu
+  ID_LIKE=debian
+  HOME_URL="https://www.ubuntu.com/"
+  SUPPORT_URL="https://help.ubuntu.com/"
+  BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+  PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+  UBUNTU_CODENAME=jammy
+issue: "Ubuntu {point} LTS \\n \\l\n\n"
+issue_net: "Ubuntu {point} LTS\n"
+openssh:
+  version: "OpenSSH_8.9p1 Ubuntu-3ubuntu0.{n}"
+  n: [4, 13]
+  openssl: "OpenSSL 3.0.2 15 Mar 2022"
+hash: yescrypt
+merged_usr: true
+log_format: classic
+cloud_user: ubuntu
+versions:
+  nginx: "1.18.0"
+  apache2: "2.4.52"
+  php: "8.1"
+  postgresql: "14"
+  mysql: "8.0.39"
+  mariadb: "10.6.18"
+  postfix: "3.6.4"
+  dovecot: "2.3.16"
+  samba: "4.15.13"
+  java: "17"
+  python: "3.10"
+  git: "2.34.1"
+  docker: "24.0.7"
+  jenkins: "2.452.3"
+system_users:
+  - "daemon:1:1:daemon:/usr/sbin:/usr/sbin/nologin"
+  - "bin:2:2:bin:/bin:/usr/sbin/nologin"
+  - "sys:3:3:sys:/dev:/usr/sbin/nologin"
+  - "sync:4:65534:sync:/bin:/bin/sync"
+  - "games:5:60:games:/usr/games:/usr/sbin/nologin"
+  - "man:6:12:man:/var/cache/man:/usr/sbin/nologin"
+  - "lp:7:7:lp:/var/spool/lpd:/usr/sbin/nologin"
+  - "mail:8:8:mail:/var/mail:/usr/sbin/nologin"
+  - "news:9:9:news:/var/spool/news:/usr/sbin/nologin"
+  - "uucp:10:10:uucp:/var/spool/uucp:/usr/sbin/nologin"
+  - "proxy:13:13:proxy:/bin:/usr/sbin/nologin"
+  - "www-data:33:33:www-data:/var/www:/usr/sbin/nologin"
+  - "backup:34:34:backup:/var/backups:/usr/sbin/nologin"
+  - "list:38:38:Mailing List Manager:/var/list:/usr/sbin/nologin"
+  - "irc:39:39:ircd:/run/ircd:/usr/sbin/nologin"
+  - "gnats:41:41:Gnats Bug-Reporting System (admin):/var/lib/gnats:/usr/sbin/nologin"
+  - "nobody:65534:65534:nobody:/nonexistent:/usr/sbin/nologin"
+  - "_apt:100:65534::/nonexistent:/usr/sbin/nologin"
+  - "systemd-network:101:102:systemd Network Management,,,:/run/systemd:/usr/sbin/nologin"
+  - "systemd-resolve:102:103:systemd Resolver,,,:/run/systemd:/usr/sbin/nologin"
+  - "messagebus:103:104::/nonexistent:/usr/sbin/nologin"
+  - "systemd-timesync:104:105:systemd Time Synchronization,,,:/run/systemd:/usr/sbin/nologin"
+  - "pollinate:105:1::/var/cache/pollinate:/bin/false"
+  - "sshd:106:65534::/run/sshd:/usr/sbin/nologin"
+  - "syslog:107:113::/home/syslog:/usr/sbin/nologin"
+  - "uuidd:108:114::/run/uuidd:/usr/sbin/nologin"
+  - "tcpdump:109:115::/nonexistent:/usr/sbin/nologin"
+  - "tss:110:116:TPM software stack,,,:/var/lib/tpm:/bin/false"
+  - "landscape:111:117::/var/lib/landscape:/usr/sbin/nologin"
+  - "fwupd-refresh:112:118:fwupd-refresh user,,,:/run/systemd:/usr/sbin/nologin"
+  - "usbmux:113:46:usbmux daemon,,,:/var/lib/usbmux:/usr/sbin/nologin"
+  - "lxd:999:100::/var/snap/lxd/common/lxd:/bin/false"
+system_groups:
+  - "daemon:1"
+  - "bin:2"
+  - "sys:3"
+  - "adm:4:syslog"
+  - "tty:5"
+  - "disk:6"
+  - "lp:7"
+  - "mail:8"
+  - "news:9"
+  - "uucp:10"
+  - "man:12"
+  - "proxy:13"
+  - "kmem:15"
+  - "dialout:20"
+  - "fax:21"
+  - "voice:22"
+  - "cdrom:24"
+  - "floppy:25"
+  - "tape:26"
+  - "sudo:27"
+  - "audio:29"
+  - "dip:30"
+  - "www-data:33"
+  - "backup:34"
+  - "operator:37"
+  - "list:38"
+  - "irc:39"
+  - "src:40"
+  - "gnats:41"
+  - "shadow:42"
+  - "utmp:43"
+  - "video:44"
+  - "sasl:45"
+  - "plugdev:46"
+  - "staff:50"
+  - "games:60"
+  - "users:100"
+  - "nogroup:65534"
+  - "systemd-journal:101"
+  - "systemd-network:102"
+  - "systemd-resolve:103"
+  - "messagebus:104"
+  - "systemd-timesync:105"
+  - "input:106"
+  - "sgx:107"
+  - "kvm:108"
+  - "render:109"
+  - "lxd:110"
+  - "_ssh:111"
+  - "crontab:112"
+  - "syslog:113"
+  - "uuidd:114"
+  - "tcpdump:115"
+  - "tss:116"
+  - "landscape:117"
+  - "fwupd-refresh:118"
+admin_groups: [adm, cdrom, sudo, dip, plugdev, lxd]
+sudo_group: sudo
+first_system_uid: 114

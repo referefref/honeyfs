@@ -1,0 +1,14 @@
+id: windows-server-2019
+family: windows
+description: Windows Server 2019 Standard (build 17763)
+roles: [web-server, database-server, file-server, ci-server, domain-controller]
+server: true
+product: Windows Server 2019 Standard
+edition_id: ServerStandard
+build: 17763
+ubr: [5122, 6532]
+display_version: "1809"
+dotnet: "4.7.2"
+powershell: "5.1.17763"
+sql_instance: MSSQL15.MSSQLSERVER
+sql_product: SQL Server 2019

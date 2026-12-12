@@ -1,0 +1,123 @@
+# Rocky Linux 9 (RHEL 9 rebuild)
+id: rocky-9
+family: linux
+flavour: rhel
+distro: rocky
+description: Rocky Linux 9 server (RHEL 9 compatible)
+roles: [web-server, database-server, file-server, dev-workstation, mail-server, ci-server]
+name: Rocky Linux
+version_id: "9"
+releases:
+  - {point: "9.3", date: 2023-11-20, codename: Blue Onyx, kmaj: 362, abi: [8, 24], el: el9_3}
+  - {point: "9.4", date: 2024-05-09, codename: Blue Onyx, kmaj: 427, abi: [13, 42], el: el9_4}
+  - {point: "9.5", date: 2024-11-19, codename: Blue Onyx, kmaj: 503, abi: [11, 40], el: el9_5}
+kernel:
+  release: "5.14.0-{kmaj}.{abi}.1.{el}.x86_64"
+  build: "#1 SMP PREEMPT_DYNAMIC {date:%a %b %d %H:%M:%S UTC %Y}"
+  gcc: "gcc (GCC) 11.4.1 20231218 (Red Hat 11.4.1-3), GNU ld version 2.35.2-43.el9"
+  builder: "mockbuild@iad1-prod-build001.bld.equ.rockylinux.org"
+os_release: |
+  NAME="Rocky Linux"
+  VERSION="{point} ({codename})"
+  ID="rocky"
+  ID_LIKE="rhel centos fedora"
+  VERSION_ID="{point}"
+  PLATFORM_ID="platform:el9"
+  PRETTY_NAME="Rocky Linux {point} ({codename})"
+  ANSI_COLOR="0;32"
+  LOGO="fedora-logo-icon"
+  CPE_NAME="cpe:/o:rocky:rocky:9::baseos"
+  HOME_URL="https://rockylinux.org/"
+  BUG_REPORT_URL="https://bugs.rockylinux.org/"
+  SUPPORT_END="2032-05-31"
+  ROCKY_SUPPORT_PRODUCT="Rocky-Linux-9"
+  ROCKY_SUPPORT_PRODUCT_VERSION="{point}"
+  REDHAT_SUPPORT_PRODUCT="Rocky Linux"
+  REDHAT_SUPPORT_PRODUCT_VERSION="{point}"
+issue: "\\S\nKernel \\r on an \\m\n\n"
+issue_net: "\\S\nKernel \\r on an \\m\n"
+redhat_release: "Rocky Linux release {point} ({codename})\n"
+openssh:
+  version: "OpenSSH_8.7p1"
+  n: [0, 0]
+  openssl: "OpenSSL 3.0.7 1 Nov 2022"
+hash: sha512
+merged_usr: true
+log_format: messages
+cloud_user: rocky
+versions:
+  nginx: "1.20.1"
+  apache2: "2.4.57"
+  php: "8.0"
+  postgresql: "13"
+  mysql: "8.0.36"
+  mariadb: "10.5.22"
+  postfix: "3.5.9"
+  dovecot: "2.3.16"
+  samba: "4.19.4"
+  java: "17"
+  python: "3.9"
+  git: "2.43.5"
+  docker: "26.1.3"
+  jenkins: "2.452.3"
+system_users:
+  - "bin:1:1:bin:/bin:/sbin/nologin"
+  - "daemon:2:2:daemon:/sbin:/sbin/nologin"
+  - "adm:3:4:adm:/var/adm:/sbin/nologin"
+  - "lp:4:7:lp:/var/spool/lpd:/sbin/nologin"
+  - "sync:5:0:sync:/sbin:/bin/sync"
+  - "shutdown:6:0:shutdown:/sbin:/sbin/shutdown"
+  - "halt:7:0:halt:/sbin:/sbin/halt"
+  - "mail:8:12:mail:/var/spool/mail:/sbin/nologin"
+  - "operator:11:0:operator:/root:/sbin/nologin"
+  - "games:12:100:games:/usr/games:/sbin/nologin"
+  - "ftp:14:50:FTP User:/var/ftp:/sbin/nologin"
+  - "nobody:65534:65534:Kernel Overflow User:/:/sbin/nologin"
+  - "systemd-coredump:999:997:systemd Core Dumper:/:/sbin/nologin"
+  - "dbus:81:81:System message bus:/:/sbin/nologin"
+  - "tss:59:59:Account used for TPM access:/:/usr/sbin/nologin"
+  - "sssd:998:995:User for sssd:/:/sbin/nologin"
+  - "chrony:997:994:chrony system user:/var/lib/chrony:/sbin/nologin"
+  - "sshd:74:74:Privilege-separated SSH:/usr/share/empty.sshd:/sbin/nologin"
+  - "polkitd:996:993:User for polkitd:/:/sbin/nologin"
+system_groups:
+  - "bin:1"
+  - "daemon:2"
+  - "sys:3"
+  - "adm:4"
+  - "tty:5"
+  - "disk:6"
+  - "lp:7"
+  - "mem:8"
+  - "kmem:9"
+  - "wheel:10"
+  - "cdrom:11"
+  - "mail:12"
+  - "man:15"
+  - "dialout:18"
+  - "floppy:19"
+  - "games:20"
+  - "tape:33"
+  - "video:39"
+  - "ftp:50"
+  - "lock:54"
+  - "audio:63"
+  - "users:100"
+  - "nobody:65534"
+  - "utmp:22"
+  - "utempter:35"
+  - "input:999"
+  - "kvm:36"
+  - "render:998"
+  - "systemd-journal:190"
+  - "systemd-coredump:997"
+  - "dbus:81"
+  - "tss:59"
+  - "sssd:995"
+  - "chrony:994"
+  - "sshd:74"
+  - "ssh_keys:101"
+  - "polkitd:993"
+admin_groups: [wheel]
+sudo_group: wheel
+first_system_uid: 995

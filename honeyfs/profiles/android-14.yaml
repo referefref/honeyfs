@@ -1,0 +1,16 @@
+# Android 14 phones
+id: android-14
+family: android
+description: Android 14 phone (named model, per-seed build and patch level)
+roles: [mobile-device]
+sdk: 34
+release: "14"
+kernel_base: ["5.15.137", "5.15.148", "6.1.68"]
+kernel_tag: android14
+patch_from: 2024-01-05
+patch_to: 2025-03-05
+models:
+  - {brand: google, manufacturer: Google, model: Pixel 8, device: shiba, product: shiba, build_ids: [AP1A.240505.005, AP2A.240805.005, UQ1A.240205.004]}
+  - {brand: google, manufacturer: Google, model: Pixel 8 Pro, device: husky, product: husky, build_ids: [AP2A.240905.003, AP1A.240405.002]}
+  - {brand: samsung, manufacturer: samsung, model: SM-S921B, device: e1s, product: e1sxeea, build_ids: [UP1A.231005.007]}
+  - {brand: samsung, manufacturer: samsung, model: SM-A556B, device: a55x, product: a55xnseea, build_ids: [UP1A.231005.007]}

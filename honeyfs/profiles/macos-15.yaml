@@ -1,0 +1,12 @@
+id: macos-15
+family: macos
+description: macOS 15 Sequoia laptop
+roles: [dev-workstation]
+product_name: macOS
+marketing: Sequoia
+releases:
+  - {version: "15.1", build: "24B83", darwin: "24.1.0", date: 2024-10-28}
+  - {version: "15.1.1", build: "24B91", darwin: "24.1.0", date: 2024-11-19}
+  - {version: "15.2", build: "24C101", darwin: "24.2.0", date: 2024-12-11}
+  - {version: "15.3.1", build: "24D70", darwin: "24.3.0", date: 2025-02-10}
+models: [["MacBook Pro", "Mac15,6"], ["MacBook Pro", "Mac16,1"], ["MacBook Air", "Mac15,13"], ["MacBook Air", "Mac16,12"]]

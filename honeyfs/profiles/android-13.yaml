@@ -1,0 +1,16 @@
+# Android 13 phones
+id: android-13
+family: android
+description: Android 13 phone (named model, per-seed build and patch level)
+roles: [mobile-device]
+sdk: 33
+release: "13"
+kernel_base: ["5.10.157", "5.10.177", "5.15.94"]
+kernel_tag: android13
+patch_from: 2023-03-05
+patch_to: 2024-03-05
+models:
+  - {brand: google, manufacturer: Google, model: Pixel 7, device: panther, product: panther, build_ids: [TQ3A.230805.001, TQ2A.230505.002, TP1A.221105.002]}
+  - {brand: google, manufacturer: Google, model: Pixel 6a, device: bluejay, product: bluejay, build_ids: [TQ3A.230901.001, TQ2A.230505.002]}
+  - {brand: samsung, manufacturer: samsung, model: SM-S911B, device: dm1q, product: dm1qxeea, build_ids: [TP1A.220624.014]}
+  - {brand: samsung, manufacturer: samsung, model: SM-A546B, device: a54x, product: a54xnseea, build_ids: [TP1A.220624.014]}

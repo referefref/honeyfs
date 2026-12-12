@@ -1,0 +1,12 @@
+id: windows-11
+family: windows
+description: Windows 11 Pro 23H2 (build 22631) workstation
+roles: [dev-workstation, file-server]
+server: false
+product: Windows 11 Pro
+edition_id: Professional
+build: 22631
+ubr: [3007, 4602]
+display_version: "23H2"
+dotnet: "4.8.1"
+powershell: "5.1.22621"
