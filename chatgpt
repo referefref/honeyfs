@@ -1,26 +1,39 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
+"""Send one prompt to an OpenAI-compatible chat API and print the reply.
 
+Settings come from the environment:
+  OPENAI_API_KEY    API key (required by OpenAI; any value works for a local Ollama server)
+  OPENAI_BASE_URL   optional OpenAI-compatible endpoint, for example http://localhost:11434/v1
+  HONEYFS_MODEL     model name (default gpt-4o-mini)
+  HONEYFS_MAX_TOKENS  reply length limit (default 1024)
+  HONEYFS_TEMPERATURE sampling temperature (default 0.9)
+"""
+
+import os
 import sys
-import openai
 
-# dotenv file is a better idea, but for simplicity sake hardcoded api key below
-openai.api_key = "API KEY HERE"
+from openai import OpenAI
+
 
 def generate_response(prompt):
-    model_engine = "text-davinci-003"
-
-    completions = openai.Completion.create(
-        engine=model_engine,
-        prompt=prompt,
-        max_tokens=2896,
-        n=1,
-        stop=None,
-        temperature=0.99,
+    client = OpenAI(
+        api_key=os.environ.get("OPENAI_API_KEY", "none"),
+        base_url=os.environ.get("OPENAI_BASE_URL") or None,
+        timeout=float(os.environ.get("HONEYFS_TIMEOUT", "300")),
     )
+    reply = client.chat.completions.create(
+        model=os.environ.get("HONEYFS_MODEL", "gpt-4o-mini"),
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=int(os.environ.get("HONEYFS_MAX_TOKENS", "1024")),
+        temperature=float(os.environ.get("HONEYFS_TEMPERATURE", "0.9")),
+    )
+    return (reply.choices[0].message.content or "").strip()
 
-    message = completions.choices[0].text
-    print(message)
-    return message.strip()
 
-prompt=sys.argv[1]
-response = generate_response(prompt)
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Usage: chatgpt \"<prompt>\"")
+    try:
+        print(generate_response(sys.argv[1]))
+    except Exception as exc:  # report API errors without a traceback
+        sys.exit(f"chatgpt: {exc}")
