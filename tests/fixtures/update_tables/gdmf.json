@@ -1,0 +1,19 @@
+{
+ "PublicAssetSets": {
+  "macOS": [
+   {
+    "ProductVersion": "15.8.3",
+    "Build": "24H241",
+    "PostingDate": "2026-11-16",
+    "SupportedDevices": []
+   }
+  ],
+  "iOS": [
+   {
+    "ProductVersion": "17.7.11",
+    "Build": "21H461",
+    "PostingDate": "2026-11-12"
+   }
+  ]
+ }
+}

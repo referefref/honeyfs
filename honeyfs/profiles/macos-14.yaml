@@ -27,9 +27,5 @@ releases:
   - {version: "14.7.4", build: "23H420", darwin: "23.6.0", date: 2025-02-10}
   - {version: "14.7.5", build: "23H527", darwin: "23.6.0", date: 2025-03-31}
   - {version: "14.7.6", build: "23H626", darwin: "23.6.0", date: 2025-05-12}
-  - {version: "14.7.7", build: "23H723", darwin: "23.6.0", date: 2025-07-29}
-  - {version: "14.7.8", build: "23H730", darwin: "23.6.0", date: 2025-08-20}
-  - {version: "14.8", build: "23J21", darwin: "23.6.0", date: 2025-09-15}
-  - {version: "14.8.1", build: "23J30", darwin: "23.6.0", date: 2025-09-29}
-  - {version: "14.8.2", build: "23J126", darwin: "23.6.0", date: 2025-11-03}
+  - {version: "14.8.9", build: "23J631", darwin: "23.6.0", date: 2026-08-24}
 models: [["MacBook Pro", "Mac15,3"], ["MacBook Pro", "Mac14,7"], ["MacBook Air", "Mac14,2"], ["MacBook Air", "Mac15,12"]]

@@ -1,0 +1,2 @@
+Sat, 29 Jun 2024 - Debian 12.6 released
+Sat, 10 Feb 2024 - Debian 12.5 released

@@ -410,6 +410,8 @@ def test_kernel_tuple_consistent(pid):
         last = p.updates[-1]
         rel = _release_ts(prof, p.point)
         assert rel <= last
+        if pid == "rocky-9":  # an el9_N kernel only on 9.N or later
+            assert int(re.search(r"el9_(\d+)", p.kernel_release).group(1)) <= int(p.point.split(".")[1]), (p.point, p.kernel_release)
         assert not [r for r in prof["releases"] if rel < when_ts(r["date"]) <= last], (p.seed, p.point)
 
 
@@ -450,11 +452,10 @@ def test_android_build_agrees(pid, tmp_path):
         assert f"/{bid}/{inc}:user/release-keys" in x["fingerprint"]
         assert x["patch"] == dt.datetime.fromtimestamp(x["patch_ts"], tz=dt.timezone.utc).strftime("%Y-%m-%d")
         bd = dt.datetime.fromtimestamp(x["build_ts"], tz=dt.timezone.utc)
-        if x["android"]["brand"] == "google":
-            ymd = bid.split(".")[1]
-            assert x["patch"].startswith(f"20{ymd[:2]}-{ymd[2:4]}")
-        else:
-            assert inc[-3] == chr(ord("A") + bd.year - 2001) and inc[-2] == chr(ord("A") + bd.month - 1), (inc, bd)
+        ymd = bid.split(".")[1]
+        assert x["patch"].startswith(f"20{ymd[:2]}-{ymd[2:4]}") and bd.date() < dt.date(2000 + int(ymd[:2]), int(ymd[2:4]), 5)
+        # build id and incremental are a pair listed for this model
+        assert [bid, int(inc)] in x["android"]["build_ids"], (bid, inc)
     res = build_host(pid, "mobile-device", "lab-android-14", NOW_LAB, "small")
     prop = res.tree.text("/system/build.prop")
     utc = int(re.search(r"ro.build.date.utc=(\d+)", prop).group(1))
@@ -490,6 +491,7 @@ def test_windows_ubr_agrees(pid):
         assert x["ubr_ts"] <= x["os_update_ts"] <= p.updates[-1]
         if prof.get("end_of_updates"):
             assert x["ubr_ts"] <= when_ts(prof["end_of_updates"]) + DAY
+        assert [x["ubr"], dt.datetime.fromtimestamp(x["ubr_ts"], tz=dt.timezone.utc).date()] in [[u, d] for u, d in prof["ubr"]]
         rows.append((x["ubr_ts"], x["ubr"]))
     rows.sort()
     assert [u for _, u in rows] == sorted(u for _, u in rows), "a later update never has a lower UBR"
@@ -530,6 +532,36 @@ def test_rejections_counted_when_budget_runs_out():
 SWEEP = [pid for pid, prof in sorted(all_profiles().items()) if prof["family"] in ("linux", "android", "macos", "windows")]
 
 
+def _table_strings(p, prof):
+    """Problems when a reported version is not a row of the profile's tables."""
+    x, bad = p.extra, []
+    if p.family == "linux":
+        kp = prof["kernel"]
+        releases = set()
+        for k in prof["kernels"]:
+            f = {a: b for a, b in k.items() if a != "date"}
+            releases.add(kp["release"].format(**f))
+        if p.kernel_release not in releases:
+            bad.append(f"kernel {p.kernel_release} not in the table")
+        if p.point not in {r["point"] for r in prof["releases"]}:
+            bad.append(f"point {p.point} not in the table")
+        o = prof["openssh"]
+        if o.get("n_dates") and p.ssh_version not in {o["version"].format(n=n) for n, _ in o["n_dates"]}:
+            bad.append(f"{p.ssh_version} not in the table")
+        if isinstance(o.get("openssl"), list) and p.openssl not in {s for s, _ in o["openssl"]}:
+            bad.append(f"{p.openssl} not in the table")
+    elif p.family == "windows":
+        if x["ubr"] not in {u for u, _ in prof["ubr"]}:
+            bad.append(f"UBR {x['ubr']} not listed")
+    elif p.family == "macos":
+        if (p.point, x["macos_build"]) not in {(r["version"], r["build"]) for r in prof["releases"]}:
+            bad.append(f"macOS {p.point} {x['macos_build']} not listed")
+    elif p.family == "android":
+        if [x["build_id"], int(x["incremental"])] not in x["android"]["build_ids"]:
+            bad.append(f"build {x['build_id']} {x['incremental']} not listed")
+    return bad
+
+
 def _date_problems(p, prof):
     x, bad = p.extra, []
     hist = [p.install_ts] + list(p.updates)
@@ -563,7 +595,7 @@ def test_sweep_date_rules_many_seeds():
         for pid in SWEEP:
             prof = profiles[pid]
             p = build_persona(prof, prof["roles"][i % len(prof["roles"])], seed, NOW, "small")
-            problems += [f"{pid}/{seed}: {b}" for b in _date_problems(p, prof)]
+            problems += [f"{pid}/{seed}: {b}" for b in _date_problems(p, prof) + _table_strings(p, prof)]
         # full render for one profile per seed: no 1970 (or pre-1990) mtimes anywhere
         pid = SWEEP[i % len(SWEEP)]
         prof = profiles[pid]

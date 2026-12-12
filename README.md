@@ -151,7 +151,21 @@ place:            # optional: limit where each kind goes, by lure kind
 
 ## Adding a profile
 
-Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new `id`, and change the data: point releases with dates, the dated kernel table (`kernels`), os-release text, OpenSSH version range, package versions, system users and groups. Files for a family are rendered by `honeyfs/render/<family>.py`; a new release of an existing family usually needs no code. Use `--profiles-dir DIR` to load profiles from elsewhere.
+Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new `id`, and change the data: point releases with dates, the dated kernel table (`kernels`), os-release text, dated OpenSSH and OpenSSL revisions, package versions, system users and groups. Every row of a dated table must be a real release with its real date; honeyfs only ever reports rows from these tables. Files for a family are rendered by `honeyfs/render/<family>.py`; a new release of an existing family usually needs no code. Use `--profiles-dir DIR` to load profiles from elsewhere.
+
+## Maintainers: refreshing the version tables
+
+The dated tables in the profiles (kernels, point releases, OpenSSH and OpenSSL revisions, Windows UBRs, macOS builds, Pixel builds, BusyBox component dates) are filled from vendor sources by `scripts/update_tables.py`. It is a maintainer tool: it is not installed with the package, and honeyfs never uses the network while generating.
+
+```
+python scripts/update_tables.py --dry-run           # fetch and print what would change
+python scripts/update_tables.py                     # fetch and rewrite the tables in place
+python scripts/update_tables.py --only ubuntu,windows
+```
+
+It adds a row only when a vendor source names the version and gives its date, never extrapolates, keeps rows already present (a source that disagrees with one replaces it, and the summary says so) and prints a summary of the changes. Sources: Launchpad and changelogs.ubuntu.com (Ubuntu kernels and OpenSSH), Ubuntu ISO listings (point releases), Debian package changelogs and `dists/bookworm/ChangeLog`, Rocky Linux package and ISO listings, Alpine `releases.json` and the aports history on gitlab.alpinelinux.org, OpenSSL's NEWS.md (release dates in version strings), Microsoft release health pages, Apple's software update catalogue, Google's factory image list, busybox.net, kernel.org and the Dropbear change log. Two sources are opt-in: the Pixel list sits behind Google's terms for that page (`--accept-google-image-terms`), and `gdmf.apple.com` needs Apple's root certificate (`--apple-ca FILE`). The parsers are tested on saved snippets in `tests/fixtures/update_tables`, without network.
+
+Where a source gives no exact time, the table uses the closest real date it has: Ubuntu kernels carry the upload time from the kernel changelog, Rocky kernels the package date in the repository, Alpine kernels the date of the upgrade commit, and Ubuntu and Rocky point releases the date of the ISO image (a few days before the announcement; dates already in a table are kept). Debian changed to automatic kernel ABI names with 6.1.148-1, after which the changelog no longer shows the ABI, so the Debian kernel table stops at 6.1.0-38. A host updated after the last row of a table reports that last row, which looks a few months behind on patches.
 
 ## Known limits
 
@@ -161,6 +175,7 @@ Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new 
 - Standalone content (`honeyfs content`) names internal servers from the organisation; on a host it uses that host's peers. The two can name different servers for the same seed.
 - PowerPoint decks need python-pptx; without it they are skipped.
 - Determinism holds offline; with a model, replies depend on the model even with a fixed seed.
+- Some version details have no public source and are derived per build, the same for every seed: a Pixel build's `ro.build.date` (placed 20 to 50 days before its patch month) and the sublevel and hash of its kernel, the build host number in Ubuntu's `/proc/version`, and BusyBox firmware version and build strings.
 
 ## Legacy
 

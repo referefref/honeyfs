@@ -14,68 +14,53 @@ releases:
   - {point: "24.04.1", date: 2024-08-29}
   - {point: "24.04.2", date: 2025-02-20}
   - {point: "24.04.3", date: 2025-08-07}
-  - {point: "24.04.4", date: 2026-02-12}
+  - {point: "24.04.4", date: 2026-02-10}
+  - {point: "24.04.5", date: 2026-09-09}
 kernel:
   release: "6.8.0-{abi}-generic"
   build: "#{build}-Ubuntu SMP PREEMPT_DYNAMIC {date:%a %b %d %H:%M:%S UTC %Y}"
   gcc: "x86_64-linux-gnu-gcc-13 (Ubuntu 13.2.0-23ubuntu4) 13.2.0, GNU ld (GNU Binutils for Ubuntu) 2.42"
   builder: "buildd@lcy02-amd64-{n:03d}"
-# kernel builds: one row per published package, so a version always has the same
-# build number and date; the persona runs the newest one installed before its last boot
+# kernel builds: one row per published package (from scripts/update_tables.py), so a version
+# always has the same build number and date; the persona runs the newest one installed before its last boot
 kernels:
-  - {abi: 31, build: 31, date: "2024-04-16 19:05:19"}
-  - {abi: 35, build: 35, date: "2024-05-24 11:52:17"}
-  - {abi: 36, build: 36, date: "2024-06-10 13:09:20"}
-  - {abi: 38, build: 38, date: "2024-06-27 21:02:02"}
-  - {abi: 39, build: 39, date: "2024-07-10 23:17:59"}
-  - {abi: 40, build: 40, date: "2024-07-24 05:02:29"}
-  - {abi: 41, build: 41, date: "2024-08-02 02:21:50"}
-  - {abi: 44, build: 44, date: "2024-08-23 05:22:00"}
-  - {abi: 45, build: 45, date: "2024-09-11 05:13:50"}
-  - {abi: 47, build: 47, date: "2024-10-02 23:50:44"}
-  - {abi: 48, build: 48, date: "2024-10-18 16:52:29"}
-  - {abi: 49, build: 49, date: "2024-11-05 13:54:42"}
-  - {abi: 50, build: 51, date: "2024-11-20 17:37:11"}
-  - {abi: 51, build: 52, date: "2024-12-05 16:59:18"}
-  - {abi: 52, build: 53, date: "2025-01-09 10:44:42"}
-  - {abi: 53, build: 55, date: "2025-01-24 03:31:26"}
-  - {abi: 54, build: 56, date: "2025-02-11 20:21:48"}
-  - {abi: 55, build: 57, date: "2025-02-21 08:10:13"}
-  - {abi: 56, build: 58, date: "2025-03-12 19:37:30"}
-  - {abi: 57, build: 59, date: "2025-03-26 15:59:05"}
-  - {abi: 58, build: 60, date: "2025-04-11 18:34:31"}
-  - {abi: 59, build: 61, date: "2025-04-25 01:02:49"}
-  - {abi: 60, build: 63, date: "2025-05-14 05:27:08"}
-  - {abi: 62, build: 65, date: "2025-06-12 21:35:43"}
-  - {abi: 63, build: 66, date: "2025-06-26 02:51:21"}
-  - {abi: 64, build: 67, date: "2025-07-10 16:42:07"}
-  - {abi: 71, build: 71, date: "2025-07-30 12:20:08"}
-  - {abi: 78, build: 78, date: "2025-08-13 23:25:43"}
-  - {abi: 79, build: 79, date: "2025-08-27 10:10:42"}
-  - {abi: 83, build: 83, date: "2025-09-17 02:12:31"}
-  - {abi: 84, build: 84, date: "2025-09-30 17:34:24"}
-  - {abi: 85, build: 85, date: "2025-10-15 21:51:25"}
-  - {abi: 86, build: 87, date: "2025-10-29 11:08:06"}
-  - {abi: 87, build: 88, date: "2025-11-12 21:12:44"}
-  - {abi: 88, build: 89, date: "2025-12-03 06:19:20"}
-  - {abi: 89, build: 90, date: "2025-12-17 02:55:25"}
-  - {abi: 91, build: 92, date: "2026-01-14 10:59:42"}
-  - {abi: 92, build: 93, date: "2026-01-28 10:23:50"}
-  - {abi: 93, build: 94, date: "2026-02-18 09:43:55"}
-  - {abi: 95, build: 96, date: "2026-03-04 04:37:19"}
-  - {abi: 96, build: 97, date: "2026-04-01 08:25:44"}
-  - {abi: 97, build: 98, date: "2026-04-15 11:20:09"}
-  - {abi: 99, build: 100, date: "2026-05-06 19:26:56"}
-  - {abi: 100, build: 101, date: "2026-05-20 21:38:39"}
-  - {abi: 101, build: 102, date: "2026-06-17 20:19:33"}
-  - {abi: 103, build: 104, date: "2026-07-01 20:33:42"}
-  - {abi: 104, build: 105, date: "2026-07-22 06:49:35"}
-  - {abi: 105, build: 106, date: "2026-08-05 08:00:39"}
-  - {abi: 107, build: 108, date: "2026-09-02 06:45:04"}
-  - {abi: 108, build: 109, date: "2026-09-16 14:48:52"}
-  - {abi: 109, build: 110, date: "2026-10-07 05:36:04"}
-  - {abi: 111, build: 112, date: "2026-10-21 21:32:55"}
-  - {abi: 112, build: 113, date: "2026-11-18 20:47:00"}
+  - {abi: 11, build: 11, date: "2024-02-13 23:04:31"}
+  - {abi: 20, build: 20, date: "2024-03-18 10:08:14"}
+  - {abi: 22, build: 22, date: "2024-04-04 21:00:49"}
+  - {abi: 28, build: 28, date: "2024-04-16 16:29:17"}
+  - {abi: 31, build: 31, date: "2024-04-19 21:46:38"}
+  - {abi: 35, build: 35, date: "2024-05-20 14:26:15"}
+  - {abi: 38, build: 38, date: "2024-06-07 12:51:17"}
+  - {abi: 40, build: 40, date: "2024-07-05 08:31:38"}
+  - {abi: 44, build: 44, date: "2024-08-13 10:20:36"}
+  - {abi: 45, build: 45, date: "2024-08-30 08:32:37"}
+  - {abi: 48, build: 48, date: "2024-09-27 12:22:35"}
+  - {abi: 49, build: 49, date: "2024-11-01 10:56:32"}
+  - {abi: 50, build: 51, date: "2024-11-09 15:54:16"}
+  - {abi: 51, build: 52, date: "2024-11-30 18:21:46"}
+  - {abi: 52, build: 53, date: "2025-01-10 17:18:33"}
+  - {abi: 53, build: 55, date: "2025-01-17 12:05:44"}
+  - {abi: 54, build: 56, date: "2025-02-07 21:09:50"}
+  - {abi: 56, build: 58, date: "2025-02-14 13:04:25"}
+  - {abi: 58, build: 60, date: "2025-03-14 14:25:38"}
+  - {abi: 60, build: 63, date: "2025-04-15 17:24:36"}
+  - {abi: 62, build: 65, date: "2025-05-19 10:55:33"}
+  - {abi: 64, build: 67, date: "2025-06-15 07:53:51"}
+  - {abi: 78, build: 78, date: "2025-08-12 09:44:16"}
+  - {abi: 84, build: 84, date: "2025-09-05 11:33:50"}
+  - {abi: 86, build: 87, date: "2025-09-22 15:42:28"}
+  - {abi: 88, build: 89, date: "2025-10-10 23:38:46"}
+  - {abi: 90, build: 91, date: "2025-11-18 11:26:33"}
+  - {abi: 100, build: 100, date: "2026-01-13 13:56:02"}
+  - {abi: 106, build: 106, date: "2026-03-06 00:43:25"}
+  - {abi: 110, build: 110, date: "2026-03-19 11:44:28"}
+  - {abi: 136, build: 136, date: "2026-07-01 19:48:01"}
+  - {abi: 139, build: 139, date: "2026-08-01 02:25:37"}
+  - {abi: 146, build: 146, date: "2026-09-03 14:47:58"}
+  - {abi: 147, build: 147, date: "2026-09-24 09:03:24"}
+  - {abi: 149, build: 149, date: "2026-10-23 12:10:26"}
+  - {abi: 151, build: 151, date: "2026-11-11 00:40:52"}
+  - {abi: 155, build: 155, date: "2026-12-02 09:58:41"}
 os_release: |
   PRETTY_NAME="Ubuntu {point} LTS"
   NAME="Ubuntu"
@@ -93,9 +78,8 @@ os_release: |
 issue: "Ubuntu {point} LTS \\n \\l\n\n"
 issue_net: "Ubuntu {point} LTS\n"
 openssh:
-  version: "OpenSSH_9.6p1 Ubuntu-3ubuntu13.{n}"
-  n: [4, 13]
-  n_dates: [[4, 2024-07-01], [5, 2024-08-20], [7, 2025-02-18], [8, 2025-04-07], [11, 2025-06-25], [13, 2025-10-01]]
+  version: "OpenSSH_9.6p1 Ubuntu-{n}"
+  n_dates: [["3ubuntu1", 2024-02-02T18:25:16.184164], ["3ubuntu2", 2024-02-20T05:02:07.459215], ["3ubuntu11", 2024-03-28T11:27:23.943922], ["3ubuntu3", 2024-03-30T03:05:13.550928], ["3ubuntu12", 2024-04-04T20:04:35.888380], ["3ubuntu13", 2024-04-15T22:48:18.326567], ["3ubuntu13.3", 2024-07-01T09:15:41.177254], ["3ubuntu13.4", 2024-07-09T14:21:39.374727], ["3ubuntu13.5", 2024-08-22T15:51:34.792186], ["3ubuntu13.7", 2024-11-07T19:37:16.757155], ["3ubuntu13.8", 2025-02-18T15:14:23.707337], ["3ubuntu13.9", 2025-03-26T17:36:03.322626], ["3ubuntu13.11", 2025-04-24T12:34:50.396016], ["3ubuntu13.12", 2025-06-05T18:40:08.579436], ["3ubuntu13.13", 2025-07-24T13:30:45.582808], ["3ubuntu13.14", 2025-09-09T07:10:36.707390], ["3ubuntu13.15", 2026-03-12T21:49:57.814556], ["3ubuntu13.16", 2026-04-29T11:45:57.656217], ["3ubuntu13.18", 2026-07-13T13:04:18.079003], ["3ubuntu13.19", 2026-09-03T12:34:43.449195], ["3ubuntu13.20", 2026-10-14T12:40:12.510198]]
   openssl: "OpenSSL 3.0.13 30 Jan 2024"
 hash: yescrypt
 merged_usr: true

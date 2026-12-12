@@ -293,6 +293,13 @@ def kernel_table(profile: dict, releases: list) -> list:
     return sorted(out, key=lambda e: e["_ts"])
 
 
+def kernel_fits(k: dict, point: str) -> bool:
+    """A RHEL-family kernel built for minor release N (el9_N) only runs on N or later."""
+    m = re.match(r"el\d+_(\d+)", str(k.get("el", "")))
+    pm = re.match(r"\d+\.(\d+)", point or "")
+    return not (m and pm) or int(m.group(1)) <= int(pm.group(1))
+
+
 def series_start(profile: dict, fam: str, releases: list, abuilds: list) -> Optional[int]:
     """Earliest date a machine of this profile can have been installed."""
     c = []
@@ -302,27 +309,20 @@ def series_start(profile: dict, fam: str, releases: list, abuilds: list) -> Opti
         c.append(date_to_ts(_date(releases[0]["date"])))
     if fam == "windows":
         c.append(ubr_anchors(profile)[0][1])
+    if fam == "linux":
+        if profile.get("kernels"):
+            c.append(min(when_ts(k["date"]) for k in profile["kernels"]) + 2 * DAY)
+        o = profile.get("openssh") or {}
+        for rows in (o.get("n_dates"), o.get("openssl")):
+            if isinstance(rows, list) and rows:
+                c.append(min(when_ts(r[1]) for r in rows))
     if abuilds:
         c.append(abuilds[0]["patch_ts"] + 7 * DAY)
     return max(c) if c else None
 
 
-def patch_tuesday_before(ts: int) -> int:
-    """18:00 UTC on the second Tuesday of the month, the latest one at or before ts."""
-    d = dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc)
-    y, m = d.year, d.month
-    for _ in range(3):
-        first = dt.date(y, m, 1)
-        pt = first + dt.timedelta(days=(1 - first.weekday()) % 7 + 7)
-        pts = date_to_ts(pt) + 18 * 3600
-        if pts <= ts:
-            return pts
-        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
-    return pts
-
-
 def ubr_anchors(profile: dict) -> list:
-    """[(ubr, ts)] for a Windows profile; the old [lo, hi] form is read as one year of updates from GA."""
+    """[(ubr, ts)] for a Windows profile; an old [lo, hi] pair is read as two listed updates, at GA and a year later."""
     u = profile["ubr"]
     if u and isinstance(u[0], (list, tuple)):
         return sorted(((int(a), when_ts(b)) for a, b in u), key=lambda x: x[1])
@@ -330,44 +330,37 @@ def ubr_anchors(profile: dict) -> list:
     return [(int(u[0]), start), (int(u[1]), start + 365 * DAY)]
 
 
-def ubr_at(anchors: list, ts: int) -> int:
-    """UBR of the cumulative update current at ts: linear between anchors, at the last known pace after them."""
-    if ts <= anchors[0][1] or len(anchors) == 1:
-        return anchors[0][0] + (0 if ts <= anchors[0][1] else int((ts - anchors[0][1]) / (30 * DAY)) * 100)
-    for (u0, t0), (u1, t1) in zip(anchors, anchors[1:]):
-        if ts <= t1:
-            return int(u0 + (u1 - u0) * (ts - t0) / max(1, t1 - t0))
-    (u0, t0), (u1, t1) = anchors[-2], anchors[-1]
-    return int(u1 + (u1 - u0) * (ts - t1) / max(1, t1 - t0))
+def ubr_at(anchors: list, ts: int, lag: int = 0) -> tuple:
+    """(UBR, release ts) of the newest listed update released at or before ts, or lag updates older.
+    Only listed updates are used: nothing is interpolated or extrapolated."""
+    done = [a for a in anchors if a[1] <= ts] or anchors[:1]
+    return done[max(0, len(done) - 1 - lag)]
 
 
 def android_builds(profile: dict, amodel: dict) -> list:
-    """Every OS build of one phone model, oldest first: id, incremental, patch level and build date agree."""
+    """Every OS build of one phone model, oldest first.
+
+    Pixel models list [build id, incremental] pairs from Google's factory image list; the id
+    carries the patch month (patch level YYYY-MM-05). No public source gives a Pixel build's
+    ro.build.date, so it is placed 20 to 50 days before the patch month, fixed per build.
+    Other brands need an explicit 'builds' list of {id, inc, patch, date} taken from real firmware."""
     out = []
-    if amodel["brand"] == "google":
-        for bid in amodel["build_ids"]:
-            ymd = bid.split(".")[1]
-            d = dt.date(2000 + int(ymd[:2]), int(ymd[2:4]), int(ymd[4:6]))
-            patch = dt.date(d.year, d.month, 5)
-            h = stable_int(f"{amodel['model']}/{bid}")
-            out.append({"id": bid, "patch": f"{patch:%Y-%m-%d}", "patch_ts": date_to_ts(patch),
-                        "build_ts": date_to_ts(d) - (20 + h % 31) * DAY - (h >> 8) % DAY,
-                        "inc": str(10000000 + (h >> 20) % 3000000)})
-    else:
-        bid = amodel["build_ids"][0]
-        p_from = _date(amodel.get("patch_from", profile.get("patch_from")))
-        p_to = _date(amodel.get("patch_to", profile.get("patch_to")))
-        code = amodel["model"].split("-")[1]
-        y, m, i = p_from.year, p_from.month, 0
-        while (y, m) <= (p_to.year, p_to.month):
-            patch = dt.date(y, m, 1)
-            h = stable_int(f"{amodel['model']}/{patch}")
-            bts = date_to_ts(patch) - (5 + h % 21) * DAY - (h >> 8) % DAY
-            bd = dt.datetime.fromtimestamp(bts, tz=dt.timezone.utc)
-            inc = f"{code}XXU{1 + i // 8}A{chr(ord('A') + bd.year - 2001)}{chr(ord('A') + bd.month - 1)}{1 + (h >> 20) % 9}"
-            out.append({"id": bid, "patch": f"{patch:%Y-%m-%d}", "patch_ts": date_to_ts(patch), "build_ts": bts, "inc": inc})
-            y, m, i = (y, m + 1, i + 1) if m < 12 else (y + 1, 1, i + 1)
-    return sorted(out, key=lambda b: b["patch_ts"])
+    for e in amodel.get("builds") or []:
+        out.append({"id": e["id"], "inc": str(e["inc"]), "patch": str(_date(e["patch"])),
+                    "patch_ts": date_to_ts(_date(e["patch"])), "build_ts": when_ts(e["date"])})
+    for entry in amodel.get("build_ids") or []:
+        bid, inc = (entry[0], str(entry[1])) if isinstance(entry, (list, tuple)) else (entry, None)
+        ymd = bid.split(".")[1]
+        d = dt.date(2000 + int(ymd[:2]), int(ymd[2:4]), int(ymd[4:6]))
+        patch = dt.date(d.year, d.month, 5)
+        h = stable_int(f"{amodel['model']}/{bid}")
+        if inc is None:  # older custom profiles without incrementals
+            inc = str(10000000 + (h >> 20) % 3000000)
+        out.append({"id": bid, "patch": f"{patch:%Y-%m-%d}", "patch_ts": date_to_ts(patch),
+                    "build_ts": date_to_ts(d) - (20 + h % 31) * DAY - (h >> 8) % DAY, "inc": inc})
+    if not out:
+        raise ValueError(f"model {amodel.get('model')!r} has no builds")
+    return sorted(out, key=lambda b: (b["patch_ts"], b["id"]))
 
 
 def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None,
@@ -615,7 +608,7 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
         table = kernel_table(profile, releases)
         # the running kernel is the newest one installed before the last boot
         kcut = max([u for u in updates if u <= boot_ts] + [install_ts])
-        cands = [k for k in table if k["_ts"] + 2 * DAY <= kcut]
+        cands = [k for k in table if k["_ts"] + 2 * DAY <= kcut and kernel_fits(k, point)]
         kidx = table.index(cands[-1]) if cands else 0
         kent = table[kidx]
 
@@ -674,10 +667,8 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
         t = last_up
         if profile.get("end_of_updates"):
             t = min(t, date_to_ts(_date(profile["end_of_updates"])) + DAY)
-        if rk.chance(0.2):
-            t -= 31 * DAY  # the last session installed the previous month's cumulative update
-        pt = max(patch_tuesday_before(t), anchors[0][1])
-        ubr = ubr_at(anchors, pt)
+        # sometimes the last session installed the update before the newest one
+        ubr, pt = ubr_at(anchors, t, 1 if rk.chance(0.2) else 0)
         extra.update(build=profile["build"], ubr=ubr, ubr_ts=pt, display_version=profile.get("display_version", ""),
                      product=profile["product"], edition_id=profile.get("edition_id", ""))
         os_pretty = profile["product"]
@@ -940,7 +931,7 @@ def build_persona(profile: dict, role: str, seed: Any, now: Optional[int] = None
             row = latest_dated(o["n_dates"], last_up, lambda x: when_ts(x[1])) or o["n_dates"][0]
             n = row[0]
         else:
-            n_lo, n_hi = o.get("n", [0, 0])
+            n_lo, n_hi = o.get("n", [0, 0])  # older custom profiles
             n = rs.randint(n_lo, n_hi)
         ssh_version = o["version"].format(n=n)
         openssl = o.get("openssl", "")
