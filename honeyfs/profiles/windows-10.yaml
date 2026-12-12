@@ -1,0 +1,12 @@
+id: windows-10
+family: windows
+description: Windows 10 Pro 22H2 (build 19045) workstation
+roles: [dev-workstation, file-server]
+server: false
+product: Windows 10 Pro
+edition_id: Professional
+build: 19045
+ubr: [3930, 5247]
+display_version: "22H2"
+dotnet: "4.8"
+powershell: "5.1.19041"

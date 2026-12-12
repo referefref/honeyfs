@@ -1,0 +1,11 @@
+id: macos-14
+family: macos
+description: macOS 14 Sonoma laptop
+roles: [dev-workstation]
+product_name: macOS
+marketing: Sonoma
+releases:
+  - {version: "14.6.1", build: "23G93", darwin: "23.6.0", date: 2024-08-07}
+  - {version: "14.7", build: "23H124", darwin: "23.6.0", date: 2024-09-16}
+  - {version: "14.7.1", build: "23H222", darwin: "23.6.0", date: 2024-10-28}
+models: [["MacBook Pro", "Mac15,3"], ["MacBook Pro", "Mac14,7"], ["MacBook Air", "Mac14,2"], ["MacBook Air", "Mac15,12"]]

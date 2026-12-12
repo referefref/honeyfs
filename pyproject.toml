@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honeyfs"
+version = "2.0.0"
+description = "Realistic, consistent fake filesystems and organisation content for honeypots"
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=5.4", "tzdata; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+office = ["python-pptx>=0.6"]
+test = ["pytest>=7"]
+
+[project.scripts]
+honeyfs = "honeyfs.cli:main"
+
+[tool.setuptools]
+packages = ["honeyfs", "honeyfs.profiles", "honeyfs.render", "honeyfs.exporters", "honeyfs.sources"]
+
+[tool.setuptools.package-data]
+"honeyfs.profiles" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

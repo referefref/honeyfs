@@ -1,0 +1,130 @@
+# Debian 12 (bookworm)
+id: debian-12
+family: linux
+flavour: debian
+distro: debian
+description: Debian 12 bookworm server
+roles: [web-server, database-server, file-server, dev-workstation, mail-server, ci-server]
+name: Debian GNU/Linux
+version_id: "12"
+codename: bookworm
+releases:
+  - {point: "12.5", date: 2024-02-10, abi: [18, 21], upstream: [76, 85]}
+  - {point: "12.7", date: 2024-08-31, abi: [23, 26], upstream: [99, 112]}
+  - {point: "12.9", date: 2025-01-11, abi: [28, 31], upstream: [119, 124]}
+  - {point: "12.11", date: 2025-05-17, abi: [35, 37], upstream: [137, 140]}
+kernel:
+  release: "6.1.0-{abi}-amd64"
+  build: "#1 SMP PREEMPT_DYNAMIC Debian 6.1.{upstream}-1 ({date:%Y-%m-%d})"
+  gcc: "gcc-12 (Debian 12.2.0-14) 12.2.0, GNU ld (GNU Binutils for Debian) 2.40"
+  builder: "debian-kernel@lists.debian.org"
+os_release: |
+  PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+  NAME="Debian GNU/Linux"
+  VERSION_ID="12"
+  VERSION="12 (bookworm)"
+  VERSION_CODENAME=bookworm
+  ID=debian
+  HOME_URL="https://www.debian.org/"
+  SUPPORT_URL="https://www.debian.org/support"
+  BUG_REPORT_URL="https://bugs.debian.org/"
+issue: "Debian GNU/Linux 12 \\n \\l\n\n"
+issue_net: "Debian GNU/Linux 12\n"
+debian_version: "{point}\n"
+openssh:
+  version: "OpenSSH_9.2p1 Debian-2+deb12u{n}"
+  n: [2, 6]
+  openssl: "OpenSSL 3.0.15 3 Sep 2024"
+hash: yescrypt
+merged_usr: true
+log_format: iso
+cloud_user: admin
+versions:
+  nginx: "1.22.1"
+  apache2: "2.4.62"
+  php: "8.2"
+  postgresql: "15"
+  mysql: "mariadb"
+  mariadb: "10.11.6"
+  postfix: "3.7.11"
+  dovecot: "2.3.19.1"
+  samba: "4.17.12"
+  java: "17"
+  python: "3.11"
+  git: "2.39.5"
+  docker: "20.10.24"
+  jenkins: "2.452.3"
+system_users:
+  - "daemon:1:1:daemon:/usr/sbin:/usr/sbin/nologin"
+  - "bin:2:2:bin:/bin:/usr/sbin/nologin"
+  - "sys:3:3:sys:/dev:/usr/sbin/nologin"
+  - "sync:4:65534:sync:/bin:/bin/sync"
+  - "games:5:60:games:/usr/games:/usr/sbin/nologin"
+  - "man:6:12:man:/var/cache/man:/usr/sbin/nologin"
+  - "lp:7:7:lp:/var/spool/lpd:/usr/sbin/nologin"
+  - "mail:8:8:mail:/var/mail:/usr/sbin/nologin"
+  - "news:9:9:news:/var/spool/news:/usr/sbin/nologin"
+  - "uucp:10:10:uucp:/var/spool/uucp:/usr/sbin/nologin"
+  - "proxy:13:13:proxy:/bin:/usr/sbin/nologin"
+  - "www-data:33:33:www-data:/var/www:/usr/sbin/nologin"
+  - "backup:34:34:backup:/var/backups:/usr/sbin/nologin"
+  - "list:38:38:Mailing List Manager:/var/list:/usr/sbin/nologin"
+  - "irc:39:39:ircd:/run/ircd:/usr/sbin/nologin"
+  - "_apt:42:65534::/nonexistent:/usr/sbin/nologin"
+  - "nobody:65534:65534:nobody:/nonexistent:/usr/sbin/nologin"
+  - "systemd-network:998:998:systemd Network Management:/:/usr/sbin/nologin"
+  - "systemd-timesync:997:997:systemd Time Synchronization:/:/usr/sbin/nologin"
+  - "messagebus:100:107::/nonexistent:/usr/sbin/nologin"
+  - "sshd:101:65534::/run/sshd:/usr/sbin/nologin"
+system_groups:
+  - "daemon:1"
+  - "bin:2"
+  - "sys:3"
+  - "adm:4"
+  - "tty:5"
+  - "disk:6"
+  - "lp:7"
+  - "mail:8"
+  - "news:9"
+  - "uucp:10"
+  - "man:12"
+  - "proxy:13"
+  - "kmem:15"
+  - "dialout:20"
+  - "fax:21"
+  - "voice:22"
+  - "cdrom:24"
+  - "floppy:25"
+  - "tape:26"
+  - "sudo:27"
+  - "audio:29"
+  - "dip:30"
+  - "www-data:33"
+  - "backup:34"
+  - "operator:37"
+  - "list:38"
+  - "irc:39"
+  - "src:40"
+  - "shadow:42"
+  - "utmp:43"
+  - "video:44"
+  - "sasl:45"
+  - "plugdev:46"
+  - "staff:50"
+  - "games:60"
+  - "users:100"
+  - "nogroup:65534"
+  - "systemd-journal:999"
+  - "systemd-network:998"
+  - "systemd-timesync:997"
+  - "input:101"
+  - "sgx:102"
+  - "kvm:103"
+  - "render:104"
+  - "crontab:105"
+  - "netdev:106"
+  - "messagebus:107"
+  - "_ssh:108"
+admin_groups: [cdrom, floppy, sudo, audio, dip, video, plugdev, netdev]
+sudo_group: sudo
+first_system_uid: 102
