@@ -6,7 +6,11 @@ server: false
 product: Windows 10 Pro
 edition_id: Professional
 build: 19045
-ubr: [3930, 5247]
+# cumulative updates: (UBR, release date) anchors; the UBR at a date is interpolated between
+# the monthly Patch Tuesdays and stops at end_of_updates; the persona reports the UBR of its last update
+ga: 2022-10-18
+ubr: [[2130, 2022-10-18], [3930, 2024-01-09], [5247, 2024-12-10], [6456, 2025-10-14]]
+end_of_updates: 2025-10-14
 display_version: "22H2"
 dotnet: "4.8"
 powershell: "5.1.19041"

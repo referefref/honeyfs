@@ -9,10 +9,11 @@ cpu: "MediaTek MT7621 ver:1 eco:3"
 cowrie_arch: linux-mips-msb
 models: [AC1200, AC1750, AX1800, AX3000, N300, AC750, AX1500]
 hostname_styles: ["{model}", "Router", "gateway", "RT-{model}"]
+# each component carries its release date; a firmware build only uses components released before it
 generations:
-  - {busybox: ["1.22.1", "1.24.1"], kernel: ["2.6.36", "3.10.14"], gcc: "4.6.3", libc: "uClibc 0.9.33.2", dropbear: "2014.65", from: 2015-01-01, to: 2017-12-31}
-  - {busybox: ["1.28.4", "1.30.1"], kernel: ["4.4.140", "4.4.198"], gcc: "7.3.0", libc: "musl 1.1.19", dropbear: "2017.75", from: 2018-03-01, to: 2020-06-30}
-  - {busybox: ["1.33.1", "1.35.0"], kernel: ["5.4.143", "5.4.188"], gcc: "8.4.0", libc: "musl 1.1.24", dropbear: "2020.81", from: 2021-03-01, to: 2023-06-30}
-  - {busybox: ["1.36.1"], kernel: ["5.10.176", "5.15.137"], gcc: "12.3.0", libc: "musl 1.2.4", dropbear: "2022.83", from: 2023-06-01, to: 2025-03-31}
+  - {busybox: [["1.22.1", 2014-01-20], ["1.24.1", 2015-10-24]], kernel: [["2.6.36", 2010-10-20], ["3.10.14", 2013-09-27]], gcc: "4.6.3", libc: "uClibc 0.9.33.2", dropbear: "2014.65", dropbear_date: 2014-08-08, from: 2015-01-01, to: 2017-12-31}
+  - {busybox: [["1.28.4", 2018-05-22], ["1.30.1", 2019-02-14]], kernel: [["4.4.140", 2018-07-11], ["4.4.198", 2019-10-29]], gcc: "7.3.0", libc: "musl 1.1.19", dropbear: "2017.75", dropbear_date: 2017-05-18, from: 2018-07-01, to: 2020-06-30}
+  - {busybox: [["1.33.1", 2021-05-03], ["1.35.0", 2021-12-26]], kernel: [["5.4.143", 2021-08-26], ["5.4.188", 2022-03-28]], gcc: "8.4.0", libc: "musl 1.1.24", dropbear: "2020.81", dropbear_date: 2020-10-29, from: 2021-09-01, to: 2023-06-30}
+  - {busybox: [["1.36.1", 2023-05-18]], kernel: [["5.10.176", 2023-03-22], ["5.15.137", 2023-11-08]], gcc: "12.3.0", libc: "musl 1.2.4", dropbear: "2022.83", dropbear_date: 2022-11-14, from: 2023-06-01, to: 2025-03-31}
 mem_mb: [64, 128, 256]
 flash_mb: [8, 16, 32, 128]

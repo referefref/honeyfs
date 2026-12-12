@@ -7,15 +7,98 @@ description: Rocky Linux 9 server (RHEL 9 compatible)
 roles: [web-server, database-server, file-server, dev-workstation, mail-server, ci-server]
 name: Rocky Linux
 version_id: "9"
+# point releases: a host reports the newest one published before its last update
 releases:
-  - {point: "9.3", date: 2023-11-20, codename: Blue Onyx, kmaj: 362, abi: [8, 24], el: el9_3}
-  - {point: "9.4", date: 2024-05-09, codename: Blue Onyx, kmaj: 427, abi: [13, 42], el: el9_4}
-  - {point: "9.5", date: 2024-11-19, codename: Blue Onyx, kmaj: 503, abi: [11, 40], el: el9_5}
+  - {point: "9.3", date: 2023-11-20, codename: Blue Onyx}
+  - {point: "9.4", date: 2024-05-09, codename: Blue Onyx}
+  - {point: "9.5", date: 2024-11-19, codename: Blue Onyx}
+  - {point: "9.6", date: 2025-06-04, codename: Blue Onyx}
+  - {point: "9.7", date: 2025-11-25, codename: Blue Onyx}
 kernel:
-  release: "5.14.0-{kmaj}.{abi}.1.{el}.x86_64"
+  release: "5.14.0-{kver}.{el}.x86_64"
   build: "#1 SMP PREEMPT_DYNAMIC {date:%a %b %d %H:%M:%S UTC %Y}"
   gcc: "gcc (GCC) 11.4.1 20231218 (Red Hat 11.4.1-3), GNU ld version 2.35.2-43.el9"
   builder: "mockbuild@iad1-prod-build001.bld.equ.rockylinux.org"
+# kernel builds: one row per published package, so a version always has the same
+# build number and date; the persona runs the newest one installed before its last boot
+kernels:
+  - {kver: "362.8.1", el: el9_3, date: "2023-11-08 21:32:08"}
+  - {kver: "362.13.1", el: el9_3, date: "2024-01-09 05:01:20"}
+  - {kver: "362.18.1", el: el9_3, date: "2024-01-31 14:17:29"}
+  - {kver: "362.24.1", el: el9_3, date: "2024-03-14 20:55:20"}
+  - {kver: "427.13.1", el: el9_4, date: "2024-05-01 09:36:56"}
+  - {kver: "427.16.1", el: el9_4, date: "2024-05-22 04:23:43"}
+  - {kver: "427.18.1", el: el9_4, date: "2024-06-04 17:48:13"}
+  - {kver: "427.20.1", el: el9_4, date: "2024-06-14 22:18:34"}
+  - {kver: "427.22.1", el: el9_4, date: "2024-06-21 04:27:05"}
+  - {kver: "427.24.1", el: el9_4, date: "2024-07-05 11:45:20"}
+  - {kver: "427.26.1", el: el9_4, date: "2024-07-13 21:44:41"}
+  - {kver: "427.28.1", el: el9_4, date: "2024-07-23 04:07:50"}
+  - {kver: "427.31.1", el: el9_4, date: "2024-08-09 20:10:13"}
+  - {kver: "427.33.1", el: el9_4, date: "2024-08-23 03:08:07"}
+  - {kver: "427.35.1", el: el9_4, date: "2024-09-06 20:37:13"}
+  - {kver: "427.37.1", el: el9_4, date: "2024-09-19 06:36:06"}
+  - {kver: "427.40.1", el: el9_4, date: "2024-10-03 22:46:13"}
+  - {kver: "427.42.1", el: el9_4, date: "2024-10-17 09:58:07"}
+  - {kver: "503.11.1", el: el9_5, date: "2024-11-12 15:47:47"}
+  - {kver: "503.14.1", el: el9_5, date: "2024-11-26 07:25:46"}
+  - {kver: "503.15.1", el: el9_5, date: "2024-12-04 06:14:24"}
+  - {kver: "503.16.1", el: el9_5, date: "2024-12-17 02:43:19"}
+  - {kver: "503.19.1", el: el9_5, date: "2025-01-02 21:24:04"}
+  - {kver: "503.21.1", el: el9_5, date: "2025-01-14 12:59:41"}
+  - {kver: "503.22.1", el: el9_5, date: "2025-01-22 04:42:10"}
+  - {kver: "503.23.1", el: el9_5, date: "2025-02-05 14:54:06"}
+  - {kver: "503.26.1", el: el9_5, date: "2025-02-19 17:17:17"}
+  - {kver: "503.29.1", el: el9_5, date: "2025-03-05 15:45:25"}
+  - {kver: "503.31.1", el: el9_5, date: "2025-03-13 06:10:51"}
+  - {kver: "503.33.1", el: el9_5, date: "2025-03-26 21:10:48"}
+  - {kver: "503.34.1", el: el9_5, date: "2025-04-01 05:10:52"}
+  - {kver: "503.35.1", el: el9_5, date: "2025-04-08 19:11:43"}
+  - {kver: "503.38.1", el: el9_5, date: "2025-04-17 11:18:38"}
+  - {kver: "503.40.1", el: el9_5, date: "2025-04-29 13:31:49"}
+  - {kver: "570.12.1", el: el9_6, date: "2025-05-28 21:24:26"}
+  - {kver: "570.17.1", el: el9_6, date: "2025-06-04 06:49:34"}
+  - {kver: "570.18.1", el: el9_6, date: "2025-06-11 11:01:40"}
+  - {kver: "570.21.1", el: el9_6, date: "2025-06-18 08:31:50"}
+  - {kver: "570.22.1", el: el9_6, date: "2025-07-01 21:02:56"}
+  - {kver: "570.25.1", el: el9_6, date: "2025-07-09 15:21:25"}
+  - {kver: "570.26.1", el: el9_6, date: "2025-07-16 22:31:41"}
+  - {kver: "570.28.1", el: el9_6, date: "2025-07-23 11:16:31"}
+  - {kver: "570.30.1", el: el9_6, date: "2025-07-31 07:17:30"}
+  - {kver: "570.32.1", el: el9_6, date: "2025-08-13 21:37:11"}
+  - {kver: "570.33.2", el: el9_6, date: "2025-08-20 21:52:15"}
+  - {kver: "570.35.1", el: el9_6, date: "2025-08-28 21:29:49"}
+  - {kver: "570.37.1", el: el9_6, date: "2025-09-10 17:41:24"}
+  - {kver: "570.39.1", el: el9_6, date: "2025-09-24 19:53:00"}
+  - {kver: "570.42.2", el: el9_6, date: "2025-10-08 12:39:30"}
+  - {kver: "570.46.1", el: el9_6, date: "2025-10-22 11:40:36"}
+  - {kver: "611.5.1", el: el9_7, date: "2025-11-18 11:03:39"}
+  - {kver: "611.7.1", el: el9_7, date: "2025-12-01 15:02:44"}
+  - {kver: "611.10.1", el: el9_7, date: "2025-12-16 12:46:10"}
+  - {kver: "611.12.1", el: el9_7, date: "2025-12-30 13:40:06"}
+  - {kver: "611.15.1", el: el9_7, date: "2026-01-12 01:29:52"}
+  - {kver: "611.17.1", el: el9_7, date: "2026-01-27 07:54:14"}
+  - {kver: "611.20.1", el: el9_7, date: "2026-02-10 13:57:32"}
+  - {kver: "611.22.1", el: el9_7, date: "2026-02-23 09:48:10"}
+  - {kver: "611.25.1", el: el9_7, date: "2026-03-10 23:40:24"}
+  - {kver: "611.27.1", el: el9_7, date: "2026-03-24 15:58:00"}
+  - {kver: "611.30.1", el: el9_7, date: "2026-04-06 02:27:01"}
+  - {kver: "611.32.1", el: el9_7, date: "2026-04-21 04:16:39"}
+  - {kver: "611.35.1", el: el9_7, date: "2026-05-05 09:20:01"}
+  - {kver: "611.37.1", el: el9_7, date: "2026-05-18 17:56:25"}
+  - {kver: "611.40.1", el: el9_7, date: "2026-06-02 18:39:56"}
+  - {kver: "611.42.1", el: el9_7, date: "2026-06-16 16:13:41"}
+  - {kver: "611.45.1", el: el9_7, date: "2026-06-29 21:09:09"}
+  - {kver: "611.47.1", el: el9_7, date: "2026-07-14 21:41:29"}
+  - {kver: "611.50.1", el: el9_7, date: "2026-07-28 01:07:38"}
+  - {kver: "611.52.1", el: el9_7, date: "2026-08-10 21:06:17"}
+  - {kver: "611.55.1", el: el9_7, date: "2026-08-25 22:53:14"}
+  - {kver: "611.57.1", el: el9_7, date: "2026-09-08 15:43:33"}
+  - {kver: "611.60.1", el: el9_7, date: "2026-09-21 03:42:28"}
+  - {kver: "611.62.1", el: el9_7, date: "2026-10-06 18:21:49"}
+  - {kver: "611.65.1", el: el9_7, date: "2026-10-20 01:19:40"}
+  - {kver: "611.67.1", el: el9_7, date: "2026-11-02 03:43:58"}
+  - {kver: "611.70.1", el: el9_7, date: "2026-11-17 21:52:49"}
 os_release: |
   NAME="Rocky Linux"
   VERSION="{point} ({codename})"
@@ -40,7 +123,7 @@ redhat_release: "Rocky Linux release {point} ({codename})\n"
 openssh:
   version: "OpenSSH_8.7p1"
   n: [0, 0]
-  openssl: "OpenSSL 3.0.7 1 Nov 2022"
+  openssl: [["OpenSSL 3.0.7 1 Nov 2022", 2023-05-16], ["OpenSSL 3.2.2 4 Jun 2024", 2025-06-04]]
 hash: sha512
 merged_usr: true
 log_format: messages

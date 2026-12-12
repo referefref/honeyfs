@@ -44,10 +44,16 @@ class DocSpec:
 @dataclass
 class DocStats:
     llm_ok: int = 0
-    llm_rejected: int = 0
-    llm_failed: int = 0
+    llm_rejected: int = 0  # documents for which every reply was rejected
+    llm_failed: int = 0  # documents lost to back end errors
+    llm_budget: int = 0  # documents written offline because the call budget was used up
+    replies_rejected: int = 0  # replies rejected by the checks, whatever happened next
     offline: int = 0
     reasons: list = field(default_factory=list)
+
+    @property
+    def budget_exhausted(self) -> bool:
+        return self.llm_budget > 0
 
 
 def _fmt_date(ts: int, zone, fmt: str = "%d %B %Y") -> str:
@@ -283,40 +289,48 @@ def fill_docs(specs: list, persona, backend: Backend, rng: Rng, concurrency: int
     base_seed = int(Rng(persona.seed, "llm-seed").getrandbits(31))
 
     def work(i_spec):
+        """(status, spec, text, reasons of the replies rejected on the way) for one document."""
         i, spec = i_spec
+        rejected: list = []
         if backend.enabled and spec.llm:
             prompt = build_prompt(spec, persona)
             for attempt in range(retries + 1):
                 try:
                     comp = backend.complete(SYSTEM_PROMPT, prompt, max_tokens, temperature, base_seed + i * 10 + attempt)
                 except BudgetExhausted:
-                    return ("budget", spec, "")
+                    return ("budget", spec, "", rejected)
                 except LLMError as e:
-                    return ("failed", spec, str(e)[:120])
+                    return ("failed", spec, str(e)[:120], rejected)
                 v = clean_model_text(comp.text, persona, max_chars=spec.max_lines * 120, truncated=comp.truncated)
                 if v.ok:
                     text = v.text if spec.eol == "\n" else v.text.replace("\n", spec.eol)
                     if spec.kind == "email":
                         text = "\n".join(_email(spec, persona, rng.child(f"e{i}"), facts_for(persona, spec))[:11]) + "\n" + text
-                    return ("llm", spec, text)
+                    return ("llm", spec, text, rejected)
                 log(f"rejected reply for {spec.path}: {v.reason}")
-                stats.reasons.append(f"{spec.path}: {v.reason}")
-            return ("rejected", spec, "")
-        return ("offline", spec, "")
+                rejected.append(f"{spec.path}: {v.reason}")
+            return ("rejected", spec, "", rejected)
+        return ("offline", spec, "", rejected)
 
     if backend.enabled:
         with ThreadPoolExecutor(max_workers=max(1, concurrency)) as ex:
             results = list(ex.map(work, list(enumerate(specs))))
     else:
-        results = [("offline", s, "") for s in specs]
-    for i, (status, spec, text) in enumerate(results):
+        results = [("offline", s, "", []) for s in specs]
+    for i, (status, spec, text, rejected) in enumerate(results):
+        # counted here, in one thread: every rejected reply counts, even when the
+        # document then ran out of call budget or hit a back end error
+        stats.replies_rejected += len(rejected)
+        stats.reasons.extend(rejected)
         if status == "llm":
             spec.text, spec.source = text, "llm"
             stats.llm_ok += 1
             continue
         if status == "rejected":
             stats.llm_rejected += 1
-        elif status in ("failed", "budget") and backend.enabled:
+        elif status == "budget" and backend.enabled:
+            stats.llm_budget += 1
+        elif status == "failed" and backend.enabled:
             stats.llm_failed += 1
             if text:
                 stats.reasons.append(f"{spec.path}: {text}")

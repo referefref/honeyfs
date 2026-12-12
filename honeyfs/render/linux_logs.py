@@ -20,7 +20,23 @@ def events(ctx: Ctx, start: int, end: int, kind: str) -> list:
     jump = (p.peer("jump") or p.peer("monitor") or (p.peers[0] if p.peers else None))
     src_ip = jump.ip if jump else p.gateway
     day = start - start % DAY
+    cron_open = (f"pam_unix({'crond' if p.flavour == 'rhel' else 'cron'}:session): session opened for user root(uid=0) by (uid=0)"
+                 if ubuntu or new_style else "pam_unix(cron:session): session opened for user root by (uid=0)")
+    cron_close = f"pam_unix({'crond' if p.flavour == 'rhel' else 'cron'}:session): session closed for user root"
     while day < end:
+        if kind in ("auth", "secure") and p.flavour != "alpine":
+            # every cron run opens a PAM session, so auth.log always has these
+            for hour in range(24):
+                ts = day + hour * 3600 + 17 * 60 + r.randint(0, 1)
+                if start <= ts < end and r.random() < min(1.0, 0.3 + scale):
+                    proc = f"{'crond' if p.flavour == 'rhel' else 'CRON'}[{_pid(ctx, ts)}]"
+                    out.append((ts, proc, cron_open))
+                    out.append((ts + r.randint(0, 2), proc, cron_close))
+        if kind == "kern":
+            for _ in range(r.randint(1, 3)):
+                ts = day + r.randint(0, DAY - 1)
+                if start <= ts < end:
+                    out.append((ts, "kernel", kernel_noise(ctx, r, ts, internet)))
         if kind in ("auth", "secure"):
             for u in p.humans():
                 if r.random() < 0.45 * min(1.0, scale * 2):
@@ -95,6 +111,67 @@ def events(ctx: Ctx, start: int, end: int, kind: str) -> list:
     return out
 
 
+def kernel_noise(ctx: Ctx, r, ts: int, internet: bool) -> str:
+    """One routine kernel message: firewall drops, perf throttling, link and audit notices."""
+    p = ctx.p
+    up = ts - p.boot_ts if ts >= p.boot_ts else ts - max(p.install_ts, p.boot_ts - 40 * DAY)
+    ubuntu = "ID=ubuntu" in p.extra.get("os_release", "")
+    if ubuntu and (internet or r.random() < 0.5):
+        src = public_ip(r) if internet else p.peer_or_any("monitor").ip if p.peers else p.gateway
+        port = r.pick([23, 445, 3389, 8080, 5900, 1433, 6379, 2323, 81, 8443])
+        msg = (f"[UFW BLOCK] IN={p.nic} OUT= MAC={p.mac}:{r.hexstr(2)}:{r.hexstr(2)}:{r.hexstr(2)}:{r.hexstr(2)}:{r.hexstr(2)}:{r.hexstr(2)}:08:00 "
+               f"SRC={src} DST={p.ip} LEN=44 TOS=0x00 PREC=0x00 TTL={r.randint(40, 250)} ID={r.randint(1, 65535)} PROTO=TCP "
+               f"SPT={r.randint(1024, 65535)} DPT={port} WINDOW=1024 RES=0x00 SYN URGP=0")
+    else:
+        prog = r.pick(["cupsd", "tcpdump", "chronyd"])
+        msg = r.pick([
+            f"perf: interrupt took too long ({r.randint(2501, 3900)} > 2500), lowering kernel.perf_event_max_sample_rate to {r.randint(50, 79) * 1000}",
+            f"kauditd_printk_skb: {r.randint(2, 40)} callbacks suppressed",
+            f"audit: type=1400 audit({ts}.{r.randint(100, 999)}:{r.randint(100, 9000)}): apparmor=\"DENIED\" operation=\"open\" class=\"file\" profile=\"/usr/sbin/{prog}\" name=\"/proc/{r.randint(300, 9000)}/status\" pid={r.randint(300, 9000)} comm=\"{prog}\" requested_mask=\"r\" denied_mask=\"r\" fsuid=0 ouid=0",
+            f"TCP: request_sock_TCP: Possible SYN flooding on port {r.pick([80, 443] if internet else [22])}. Sending cookies.  Check SNMP counters.",
+            f"{p.nic}: renamed from eth0" if up < 30 else f"workqueue: drm_fb_helper_damage_work hogged CPU for >10000us {r.randint(4, 16)} times, consider switching to WQ_UNBOUND",
+        ])
+    if p.os_version in ("24.04", "12", "9") or p.flavour == "rhel":
+        return msg
+    return f"[{max(1, up):>6}.{r.randint(0, 999999):06d}] {msg}"
+
+
+def top_up(ctx: Ctx, start: int, end: int, kind: str, need: int) -> list:
+    """Entries a live log always has at any size: an admin login, cron runs or kernel notices near now."""
+    p, r = ctx.p, ctx.rng.child(f"log-topup-{kind}-{start}")
+    out: list = []
+    span = max(600, end - start)
+    if kind in ("auth", "secure"):
+        u = p.admin()
+        jump = (p.peer("jump") or p.peer("monitor") or (p.peers[0] if p.peers else None))
+        src_ip = jump.ip if jump else p.gateway
+        while len(out) < need:
+            ts = end - r.randint(300, span - 60) if span > 600 else end - 300
+            pid = _pid(ctx, ts)
+            port = r.randint(40000, 65000)
+            out.append((ts, f"sshd[{pid}]", f"Accepted publickey for {u.name} from {src_ip} port {port} ssh2: ED25519 {fingerprint(r)}"))
+            out.append((ts, f"sshd[{pid}]", f"pam_unix(sshd:session): session opened for user {u.name}(uid={u.uid}) by (uid=0)"))
+            t3 = min(end - 1, ts + r.randint(120, 1800))
+            out.append((t3, f"sshd[{pid}]", f"Received disconnect from {src_ip} port {port}:11: disconnected by user"))
+            out.append((t3, f"sshd[{pid}]", f"pam_unix(sshd:session): session closed for user {u.name}"))
+    elif kind == "kern":
+        for _ in range(need):
+            ts = end - r.randint(60, span - 1)
+            out.append((ts, "kernel", kernel_noise(ctx, r, ts, p.role in ("web-server", "mail-server"))))
+    else:
+        hour0 = end - end % 3600
+        for k in range(need):
+            ts = hour0 - k * 3600 + 17 * 60
+            if ts >= end:
+                ts -= 3600 * need
+            if ts > start:
+                out.append((ts, f"CRON[{_pid(ctx, ts)}]", "(root) CMD (   cd / && run-parts --report /etc/cron.hourly)" if p.flavour == "debian" else "(root) CMD (run-parts /etc/cron.hourly)"))
+    return out
+
+
+LIVE_MIN = 6
+
+
 def render_lines(ctx: Ctx, evs: list, style: str) -> str:
     p = ctx.p
     z = p.zone
@@ -138,6 +215,9 @@ def render(ctx: Ctx, profile: dict) -> None:
             t -= week
         for i, (a, b) in enumerate(bounds):
             evs = events(ctx, a, b, kind if kind != "cron" else "syslog")
+            if i == 0 and len(evs) < LIVE_MIN:
+                # a live log is never empty: smaller sizes only mean fewer lines
+                evs = sorted(evs + top_up(ctx, a, b, kind if kind != "cron" else "syslog", LIVE_MIN - len(evs)), key=lambda e: e[0])
             text = render_lines(ctx, evs, style)
             mtime = (evs[-1][0] if evs else b - 60) if i == 0 else b - ctx.rng.randint(1, 30)
             if i == 0:

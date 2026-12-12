@@ -28,6 +28,23 @@ SELF_FINGERPRINTS = [
     (r"nodename 'ubuntu'|\bnas3\b", "stock emulator hostname"),
 ]
 TEXT_LIMIT = 2 * 1024 * 1024
+ROTATED = re.compile(r"^(.*?)\.(\d{1,3})(\.gz)?$")
+LOG_DIRS = re.compile(r"(?i)/(?:var/log|log|logs|private/var/log)/")
+LOG_NAMES = {"syslog", "messages", "secure", "cron", "maillog", "wtmp", "btmp", "lastlog", "faillog", "spooler",
+             "boot", "debug", "dmesg", "access_log", "error_log", "ssl_access_log", "ssl_error_log"}
+
+
+def is_rotated_log(path: str) -> bool:
+    """A rotated log: name.N or name.N.gz where name is a log (by name or because it lives in a log directory).
+
+    Versioned names such as /usr/bin/python3.11 or pydoc3.11 are not rotations."""
+    m = ROTATED.match(path)
+    if not m:
+        return False
+    base = m.group(1)
+    name = base.rsplit("/", 1)[-1].lower()
+    in_log_dir = bool(LOG_DIRS.search(base.rsplit("/", 1)[0] + "/"))
+    return in_log_dir or name.endswith((".log", "_log")) or name in LOG_NAMES
 
 
 @dataclass
@@ -284,8 +301,8 @@ def validate(path: Path, compare: Optional[Path] = None) -> Report:
         if len(mts) > 60 and dn > 0.6 * len(mts):
             rep.warn(f"{dn} of {len(mts)} files share one day")
         for i in items:
-            m = re.match(r"^(.*?)\.(\d+)(\.gz)?$", i.path)
-            if m and m.group(1) in by and i.kind == "file":
+            m = ROTATED.match(i.path)
+            if m and m.group(1) in by and i.kind == "file" and is_rotated_log(i.path):
                 newer = by[m.group(1)]
                 if newer.mtime < i.mtime:
                     rep.err(f"rotated log {i.path} is newer than {m.group(1)}")

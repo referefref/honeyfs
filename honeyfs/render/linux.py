@@ -386,19 +386,10 @@ def boot(ctx: Ctx, profile: dict) -> None:
     flav = p.flavour
     ctx.dir("/boot", mtime=ctx.clock.update())
     kernels = [(k, kts)]
-    if flav != "alpine" and ctx.rng.chance(0.7) and "-" in k:
-        # the previous kernel is usually still installed
-        parts = k.split("-")
-        try:
-            if flav == "rhel":
-                old = k.replace(f".{k.split('.')[3]}.", f".{max(1, int(k.split('.')[3]) - ctx.rng.randint(2, 9))}.", 1)
-            else:
-                abi = int(parts[1])
-                old = k.replace(f"-{abi}-", f"-{max(1, abi - ctx.rng.randint(3, 12))}-", 1)
-            if old != k:
-                kernels.append((old, kts - ctx.rng.randint(20, 60) * DAY))
-        except (ValueError, IndexError):
-            pass
+    prev = p.extra.get("kernel_prev")
+    if flav != "alpine" and prev and ctx.rng.chance(0.7) and prev[1] >= p.install_ts - 30 * DAY:
+        # the previous kernel from the same table is usually still installed
+        kernels.append((prev[0], prev[1]))
     for kv, bts in kernels:
         if flav == "alpine":
             ctx.stub("/boot/vmlinuz-lts", 11000000 + ctx.rng.randint(0, 600000), 0o644, "zero", mtime=bts)

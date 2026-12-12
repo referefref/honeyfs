@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "honeyfs"
-version = "2.0.0"
+version = "2.0.1"
 description = "Realistic, consistent fake filesystems and organisation content for honeypots"
 readme = "README.md"
 license = {text = "GPL-3.0-or-later"}

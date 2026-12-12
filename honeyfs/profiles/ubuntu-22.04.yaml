@@ -9,15 +9,89 @@ name: Ubuntu
 version_id: "22.04"
 codename: jammy
 codename_long: Jammy Jellyfish
+# point releases: a host reports the newest one published before its last update
 releases:
-  - {point: "22.04.3", date: 2023-08-10, abi: [79, 91]}
-  - {point: "22.04.4", date: 2024-02-22, abi: [97, 117]}
-  - {point: "22.04.5", date: 2024-09-12, abi: [119, 131]}
+  - {point: "22.04.3", date: 2023-08-10}
+  - {point: "22.04.4", date: 2024-02-22}
+  - {point: "22.04.5", date: 2024-09-12}
 kernel:
   release: "5.15.0-{abi}-generic"
   build: "#{build}-Ubuntu SMP {date:%a %b %d %H:%M:%S UTC %Y}"
   gcc: "gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38"
   builder: "buildd@lcy02-amd64-{n:03d}"
+# kernel builds: one row per published package, so a version always has the same
+# build number and date; the persona runs the newest one installed before its last boot
+kernels:
+  - {abi: 76, build: 83, date: "2023-06-13 20:14:58"}
+  - {abi: 78, build: 85, date: "2023-07-11 08:17:53"}
+  - {abi: 79, build: 86, date: "2023-07-25 07:00:16"}
+  - {abi: 82, build: 91, date: "2023-08-14 02:26:16"}
+  - {abi: 83, build: 92, date: "2023-08-31 09:33:39"}
+  - {abi: 84, build: 93, date: "2023-09-05 03:37:52"}
+  - {abi: 86, build: 96, date: "2023-09-20 16:25:47"}
+  - {abi: 87, build: 97, date: "2023-10-11 01:48:34"}
+  - {abi: 88, build: 98, date: "2023-10-27 17:40:21"}
+  - {abi: 89, build: 99, date: "2023-11-14 05:21:09"}
+  - {abi: 91, build: 101, date: "2023-11-29 20:26:37"}
+  - {abi: 92, build: 102, date: "2024-01-05 11:00:47"}
+  - {abi: 94, build: 104, date: "2024-01-19 13:20:54"}
+  - {abi: 97, build: 107, date: "2024-02-09 10:38:48"}
+  - {abi: 100, build: 110, date: "2024-03-06 09:03:51"}
+  - {abi: 101, build: 111, date: "2024-03-20 19:26:37"}
+  - {abi: 102, build: 112, date: "2024-03-28 00:28:41"}
+  - {abi: 105, build: 115, date: "2024-04-16 17:54:29"}
+  - {abi: 107, build: 117, date: "2024-05-03 04:04:53"}
+  - {abi: 112, build: 122, date: "2024-06-07 12:55:19"}
+  - {abi: 113, build: 123, date: "2024-06-21 10:34:10"}
+  - {abi: 116, build: 126, date: "2024-07-09 10:39:29"}
+  - {abi: 117, build: 127, date: "2024-07-12 10:42:15"}
+  - {abi: 118, build: 128, date: "2024-07-17 10:04:31"}
+  - {abi: 119, build: 129, date: "2024-08-05 17:45:24"}
+  - {abi: 121, build: 131, date: "2024-08-30 21:07:27"}
+  - {abi: 122, build: 132, date: "2024-09-10 00:51:42"}
+  - {abi: 124, build: 134, date: "2024-10-04 03:05:39"}
+  - {abi: 125, build: 135, date: "2024-10-16 08:28:48"}
+  - {abi: 126, build: 136, date: "2024-11-01 10:56:01"}
+  - {abi: 127, build: 137, date: "2024-11-13 11:13:45"}
+  - {abi: 130, build: 140, date: "2024-12-06 19:56:27"}
+  - {abi: 131, build: 141, date: "2025-01-10 01:42:46"}
+  - {abi: 133, build: 144, date: "2025-01-31 08:52:16"}
+  - {abi: 134, build: 145, date: "2025-02-14 07:31:01"}
+  - {abi: 136, build: 147, date: "2025-03-07 10:48:33"}
+  - {abi: 138, build: 148, date: "2025-04-04 16:19:23"}
+  - {abi: 139, build: 149, date: "2025-04-18 12:05:10"}
+  - {abi: 140, build: 150, date: "2025-05-02 14:23:30"}
+  - {abi: 141, build: 151, date: "2025-05-16 16:08:31"}
+  - {abi: 142, build: 152, date: "2025-06-06 04:34:07"}
+  - {abi: 143, build: 153, date: "2025-06-20 22:41:14"}
+  - {abi: 144, build: 157, date: "2025-07-04 02:25:39"}
+  - {abi: 151, build: 161, date: "2025-07-25 23:39:26"}
+  - {abi: 152, build: 162, date: "2025-08-08 06:18:41"}
+  - {abi: 153, build: 163, date: "2025-08-22 19:03:53"}
+  - {abi: 156, build: 166, date: "2025-09-12 03:16:50"}
+  - {abi: 157, build: 167, date: "2025-09-26 01:07:13"}
+  - {abi: 160, build: 170, date: "2025-10-10 14:25:01"}
+  - {abi: 161, build: 171, date: "2025-10-24 10:04:39"}
+  - {abi: 163, build: 173, date: "2025-11-14 08:39:34"}
+  - {abi: 164, build: 174, date: "2025-12-05 10:58:06"}
+  - {abi: 165, build: 175, date: "2025-12-19 10:17:00"}
+  - {abi: 167, build: 177, date: "2026-01-16 15:33:46"}
+  - {abi: 168, build: 178, date: "2026-01-30 09:33:27"}
+  - {abi: 169, build: 179, date: "2026-02-20 11:50:26"}
+  - {abi: 171, build: 181, date: "2026-03-06 13:19:51"}
+  - {abi: 172, build: 182, date: "2026-04-03 00:17:24"}
+  - {abi: 173, build: 183, date: "2026-04-17 15:15:46"}
+  - {abi: 175, build: 185, date: "2026-05-08 15:21:53"}
+  - {abi: 176, build: 186, date: "2026-05-22 07:25:06"}
+  - {abi: 177, build: 187, date: "2026-06-19 19:14:04"}
+  - {abi: 179, build: 189, date: "2026-07-03 11:27:44"}
+  - {abi: 180, build: 190, date: "2026-07-24 03:30:56"}
+  - {abi: 181, build: 191, date: "2026-08-07 06:57:12"}
+  - {abi: 183, build: 193, date: "2026-09-04 20:21:52"}
+  - {abi: 184, build: 194, date: "2026-09-18 22:08:09"}
+  - {abi: 185, build: 195, date: "2026-10-09 13:08:32"}
+  - {abi: 187, build: 197, date: "2026-10-23 16:46:09"}
+  - {abi: 188, build: 198, date: "2026-11-20 15:32:20"}
 os_release: |
   PRETTY_NAME="Ubuntu {point} LTS"
   NAME="Ubuntu"
@@ -36,6 +110,7 @@ issue_net: "Ubuntu {point} LTS\n"
 openssh:
   version: "OpenSSH_8.9p1 Ubuntu-3ubuntu0.{n}"
   n: [4, 13]
+  n_dates: [[4, 2023-07-19], [6, 2023-12-18], [7, 2024-04-08], [10, 2024-07-01], [11, 2025-02-18], [13, 2025-07-07]]
   openssl: "OpenSSL 3.0.2 15 Mar 2022"
 hash: yescrypt
 merged_usr: true

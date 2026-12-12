@@ -14,7 +14,7 @@ honeyfs validate ./out
 ## How it works
 
 1. **World model.** The seed decides an organisation (name, domains, region and time zone, departments, 25 to 180 employees with titles, usernames, emails and phone numbers, managers, projects, customers, suppliers and a timeline). Every output shares it.
-2. **Persona.** For a host, the profile and role add the machine: hostname in one of several naming schemes, network and peer servers, install, update and boot dates, kernel and build strings drawn from real ranges for that release, hardware, users (picked from the organisation's staff) and the software stack.
+2. **Persona.** For a host, the profile and role add the machine: hostname in one of several naming schemes, network and peer servers, install, update and boot dates, then version strings that fit them: the point release, kernel (version, build number and build date as one row of a per-distribution table), OpenSSH and OpenSSL package revisions current at the last update, hardware, users (picked from the organisation's staff) and the software stack.
 3. **Rendering.** Structured and system files are written from templates, never by a model: passwd, group, shadow (hashes in the right format that are hashes of nothing), hostname, hosts, os-release, fstab, sshd_config, crontabs, /proc files, service configuration, logs with rotations, shell histories, SSH keys and lures.
 4. **Documents.** Free text (notes, runbooks, memos, meeting notes, READMEs, emails) comes from built-in offline generators, or from a language model if you configure one. Model replies are cleaned and checked (no code fences, preambles, refusals, placeholders or invented internal names), retried, and replaced by the offline text if they still fail.
 5. **Metadata.** Every entry has an owner, group, mode, size and mtime: system files around the install date, package files at build dates, configuration edits later, user files in office hours in the persona's time zone, logs recent with older rotations behind them, binaries as size-only stubs of realistic sizes.
@@ -37,7 +37,7 @@ honeyfs generate --os ubuntu-22.04 --role file-server --seed fs7 --out ./fs7 \
 
 OpenAI: set `OPENAI_API_KEY` and use `--llm openai --model gpt-4o-mini`. Anthropic: set `ANTHROPIC_API_KEY` and use `--llm anthropic` (default model `claude-opus-5-5`; the native Messages API is called directly). Model use is limited to free-text documents; everything structural stays deterministic.
 
-Model settings: `--llm-max-calls` (budget, default 40), `--llm-concurrency` (default 2), `--llm-timeout`, `--llm-retries`, `--llm-max-tokens`. Replies are cached by a hash of the request in `~/.cache/honeyfs` (or `%LOCALAPPDATA%\honeyfs\cache`), never inside the output; `--cache-dir` or `--no-cache` change that. With a model, output is only as repeatable as the model; offline output is fully deterministic for a given `--seed` and `--now`.
+Model settings: `--llm-max-calls` (budget, default 40), `--llm-concurrency` (default 2), `--llm-timeout`, `--llm-retries`, `--llm-max-tokens`. Replies are cached by a hash of the request in `~/.cache/honeyfs` (or `%LOCALAPPDATA%\honeyfs\cache`), never inside the output; `--cache-dir` or `--no-cache` change that. The summary counts rejected replies, back end errors and documents written offline because the call budget ran out, each on its own. With a model, output is only as repeatable as the model; offline output is fully deterministic for a given `--seed` and `--now`.
 
 `--size small|medium|large` controls the volume (staff, documents, log lines, binaries); `--depth` limits nesting of project trees; `--now` fixes the reference time (the default is the current hour).
 
@@ -151,7 +151,7 @@ place:            # optional: limit where each kind goes, by lure kind
 
 ## Adding a profile
 
-Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new `id`, and change the data: releases with dates and kernel ranges, os-release text, OpenSSH version range, package versions, system users and groups. Files for a family are rendered by `honeyfs/render/<family>.py`; a new release of an existing family usually needs no code. Use `--profiles-dir DIR` to load profiles from elsewhere.
+Copy the YAML file of the closest release in `honeyfs/profiles/`, give it a new `id`, and change the data: point releases with dates, the dated kernel table (`kernels`), os-release text, OpenSSH version range, package versions, system users and groups. Files for a family are rendered by `honeyfs/render/<family>.py`; a new release of an existing family usually needs no code. Use `--profiles-dir DIR` to load profiles from elsewhere.
 
 ## Known limits
 

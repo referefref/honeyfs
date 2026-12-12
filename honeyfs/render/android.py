@@ -55,7 +55,7 @@ def render(ctx: Ctx, profile: dict) -> None:
     system = (1000, 1000, "system", "system")
     shell = (2000, 2000, "shell", "shell")
     media_rw = (1023, 1023, "media_rw", "media_rw")
-    build_ts = p.install_ts - r.randint(20, 90) * DAY
+    build_ts = p.extra["build_ts"]
     for d in ["/system/app", "/system/priv-app", "/system/bin", "/system/lib64", "/system/framework", "/system/etc",
               "/vendor/bin", "/vendor/etc", "/vendor/lib64", "/product/app", "/apex", "/odm", "/proc", "/sys", "/dev", "/mnt", "/storage"]:
         t.mkdirs(d, mode=0o755, own=root, mtime=build_ts)

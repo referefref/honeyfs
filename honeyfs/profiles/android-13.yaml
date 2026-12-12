@@ -7,10 +7,12 @@ sdk: 33
 release: "13"
 kernel_base: ["5.10.157", "5.10.177", "5.15.94"]
 kernel_tag: android13
-patch_from: 2023-03-05
-patch_to: 2024-03-05
+# Google: one build id per monthly release (the id carries the patch month; build date
+# and incremental follow from the id). Samsung: one platform build id, monthly patches
+# between patch_from and patch_to with the build month in the incremental.
+ga: 2022-08-15
 models:
-  - {brand: google, manufacturer: Google, model: Pixel 7, device: panther, product: panther, build_ids: [TQ3A.230805.001, TQ2A.230505.002, TP1A.221105.002]}
-  - {brand: google, manufacturer: Google, model: Pixel 6a, device: bluejay, product: bluejay, build_ids: [TQ3A.230901.001, TQ2A.230505.002]}
-  - {brand: samsung, manufacturer: samsung, model: SM-S911B, device: dm1q, product: dm1qxeea, build_ids: [TP1A.220624.014]}
-  - {brand: samsung, manufacturer: samsung, model: SM-A546B, device: a54x, product: a54xnseea, build_ids: [TP1A.220624.014]}
+  - {brand: google, manufacturer: Google, model: Pixel 7, device: panther, product: panther, build_ids: [TP1A.221105.002, TQ1A.230105.002, TQ2A.230305.008.C1, TQ2A.230505.002, TQ3A.230605.012, TQ3A.230705.001, TQ3A.230805.001, TQ3A.230901.001]}
+  - {brand: google, manufacturer: Google, model: Pixel 6a, device: bluejay, product: bluejay, build_ids: [TP1A.221105.002, TQ1A.230105.002, TQ2A.230505.002, TQ3A.230705.001, TQ3A.230805.001, TQ3A.230901.001]}
+  - {brand: samsung, manufacturer: samsung, model: SM-S911B, device: dm1q, product: dm1qxeea, build_ids: [TP1A.220624.014], patch_from: 2023-02-01, patch_to: 2023-10-01}
+  - {brand: samsung, manufacturer: samsung, model: SM-A546B, device: a54x, product: a54xnseea, build_ids: [TP1A.220624.014], patch_from: 2023-03-01, patch_to: 2023-11-01}

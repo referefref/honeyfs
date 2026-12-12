@@ -6,7 +6,10 @@ server: true
 product: Windows Server 2019 Standard
 edition_id: ServerStandard
 build: 17763
-ubr: [5122, 6532]
+# cumulative updates: (UBR, release date) anchors; the UBR at a date is interpolated between
+# the monthly Patch Tuesdays and stops at end_of_updates; the persona reports the UBR of its last update
+ga: 2018-11-13
+ubr: [[5122, 2023-11-14], [6532, 2024-11-12], [7919, 2025-10-14]]
 display_version: "1809"
 dotnet: "4.7.2"
 powershell: "5.1.17763"

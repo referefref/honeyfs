@@ -7,10 +7,12 @@ sdk: 34
 release: "14"
 kernel_base: ["5.15.137", "5.15.148", "6.1.68"]
 kernel_tag: android14
-patch_from: 2024-01-05
-patch_to: 2025-03-05
+# Google: one build id per monthly release (the id carries the patch month; build date
+# and incremental follow from the id). Samsung: one platform build id, monthly patches
+# between patch_from and patch_to with the build month in the incremental.
+ga: 2023-10-04
 models:
-  - {brand: google, manufacturer: Google, model: Pixel 8, device: shiba, product: shiba, build_ids: [AP1A.240505.005, AP2A.240805.005, UQ1A.240205.004]}
-  - {brand: google, manufacturer: Google, model: Pixel 8 Pro, device: husky, product: husky, build_ids: [AP2A.240905.003, AP1A.240405.002]}
-  - {brand: samsung, manufacturer: samsung, model: SM-S921B, device: e1s, product: e1sxeea, build_ids: [UP1A.231005.007]}
-  - {brand: samsung, manufacturer: samsung, model: SM-A556B, device: a55x, product: a55xnseea, build_ids: [UP1A.231005.007]}
+  - {brand: google, manufacturer: Google, model: Pixel 8, device: shiba, product: shiba, build_ids: [UD1A.231105.004, UQ1A.231205.015, UQ1A.240105.004, UQ1A.240205.004, AP1A.240305.019.A1, AP1A.240405.002, AP1A.240505.005, AP2A.240605.024, AP2A.240705.005, AP2A.240805.005, AP2A.240905.003]}
+  - {brand: google, manufacturer: Google, model: Pixel 8 Pro, device: husky, product: husky, build_ids: [UD1A.231105.004, UQ1A.231205.015, UQ1A.240105.004, UQ1A.240205.004, AP1A.240305.019.A1, AP1A.240405.002, AP1A.240505.005, AP2A.240605.024, AP2A.240705.005, AP2A.240805.005, AP2A.240905.003]}
+  - {brand: samsung, manufacturer: samsung, model: SM-S921B, device: e1s, product: e1sxeea, build_ids: [UP1A.231005.007], patch_from: 2024-01-01, patch_to: 2025-03-01}
+  - {brand: samsung, manufacturer: samsung, model: SM-A556B, device: a55x, product: a55xnseea, build_ids: [UP1A.231005.007], patch_from: 2024-03-01, patch_to: 2025-03-01}

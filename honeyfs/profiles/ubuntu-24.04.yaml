@@ -9,15 +9,73 @@ name: Ubuntu
 version_id: "24.04"
 codename: noble
 codename_long: Noble Numbat
+# point releases: a host reports the newest one published before its last update
 releases:
-  - {point: "24.04.1", date: 2024-08-29, abi: [41, 51]}
-  - {point: "24.04.2", date: 2025-02-20, abi: [52, 60]}
-  - {point: "24.04.3", date: 2025-08-07, abi: [71, 85]}
+  - {point: "24.04.1", date: 2024-08-29}
+  - {point: "24.04.2", date: 2025-02-20}
+  - {point: "24.04.3", date: 2025-08-07}
+  - {point: "24.04.4", date: 2026-02-12}
 kernel:
   release: "6.8.0-{abi}-generic"
   build: "#{build}-Ubuntu SMP PREEMPT_DYNAMIC {date:%a %b %d %H:%M:%S UTC %Y}"
   gcc: "x86_64-linux-gnu-gcc-13 (Ubuntu 13.2.0-23ubuntu4) 13.2.0, GNU ld (GNU Binutils for Ubuntu) 2.42"
   builder: "buildd@lcy02-amd64-{n:03d}"
+# kernel builds: one row per published package, so a version always has the same
+# build number and date; the persona runs the newest one installed before its last boot
+kernels:
+  - {abi: 31, build: 31, date: "2024-04-16 19:05:19"}
+  - {abi: 35, build: 35, date: "2024-05-24 11:52:17"}
+  - {abi: 36, build: 36, date: "2024-06-10 13:09:20"}
+  - {abi: 38, build: 38, date: "2024-06-27 21:02:02"}
+  - {abi: 39, build: 39, date: "2024-07-10 23:17:59"}
+  - {abi: 40, build: 40, date: "2024-07-24 05:02:29"}
+  - {abi: 41, build: 41, date: "2024-08-02 02:21:50"}
+  - {abi: 44, build: 44, date: "2024-08-23 05:22:00"}
+  - {abi: 45, build: 45, date: "2024-09-11 05:13:50"}
+  - {abi: 47, build: 47, date: "2024-10-02 23:50:44"}
+  - {abi: 48, build: 48, date: "2024-10-18 16:52:29"}
+  - {abi: 49, build: 49, date: "2024-11-05 13:54:42"}
+  - {abi: 50, build: 51, date: "2024-11-20 17:37:11"}
+  - {abi: 51, build: 52, date: "2024-12-05 16:59:18"}
+  - {abi: 52, build: 53, date: "2025-01-09 10:44:42"}
+  - {abi: 53, build: 55, date: "2025-01-24 03:31:26"}
+  - {abi: 54, build: 56, date: "2025-02-11 20:21:48"}
+  - {abi: 55, build: 57, date: "2025-02-21 08:10:13"}
+  - {abi: 56, build: 58, date: "2025-03-12 19:37:30"}
+  - {abi: 57, build: 59, date: "2025-03-26 15:59:05"}
+  - {abi: 58, build: 60, date: "2025-04-11 18:34:31"}
+  - {abi: 59, build: 61, date: "2025-04-25 01:02:49"}
+  - {abi: 60, build: 63, date: "2025-05-14 05:27:08"}
+  - {abi: 62, build: 65, date: "2025-06-12 21:35:43"}
+  - {abi: 63, build: 66, date: "2025-06-26 02:51:21"}
+  - {abi: 64, build: 67, date: "2025-07-10 16:42:07"}
+  - {abi: 71, build: 71, date: "2025-07-30 12:20:08"}
+  - {abi: 78, build: 78, date: "2025-08-13 23:25:43"}
+  - {abi: 79, build: 79, date: "2025-08-27 10:10:42"}
+  - {abi: 83, build: 83, date: "2025-09-17 02:12:31"}
+  - {abi: 84, build: 84, date: "2025-09-30 17:34:24"}
+  - {abi: 85, build: 85, date: "2025-10-15 21:51:25"}
+  - {abi: 86, build: 87, date: "2025-10-29 11:08:06"}
+  - {abi: 87, build: 88, date: "2025-11-12 21:12:44"}
+  - {abi: 88, build: 89, date: "2025-12-03 06:19:20"}
+  - {abi: 89, build: 90, date: "2025-12-17 02:55:25"}
+  - {abi: 91, build: 92, date: "2026-01-14 10:59:42"}
+  - {abi: 92, build: 93, date: "2026-01-28 10:23:50"}
+  - {abi: 93, build: 94, date: "2026-02-18 09:43:55"}
+  - {abi: 95, build: 96, date: "2026-03-04 04:37:19"}
+  - {abi: 96, build: 97, date: "2026-04-01 08:25:44"}
+  - {abi: 97, build: 98, date: "2026-04-15 11:20:09"}
+  - {abi: 99, build: 100, date: "2026-05-06 19:26:56"}
+  - {abi: 100, build: 101, date: "2026-05-20 21:38:39"}
+  - {abi: 101, build: 102, date: "2026-06-17 20:19:33"}
+  - {abi: 103, build: 104, date: "2026-07-01 20:33:42"}
+  - {abi: 104, build: 105, date: "2026-07-22 06:49:35"}
+  - {abi: 105, build: 106, date: "2026-08-05 08:00:39"}
+  - {abi: 107, build: 108, date: "2026-09-02 06:45:04"}
+  - {abi: 108, build: 109, date: "2026-09-16 14:48:52"}
+  - {abi: 109, build: 110, date: "2026-10-07 05:36:04"}
+  - {abi: 111, build: 112, date: "2026-10-21 21:32:55"}
+  - {abi: 112, build: 113, date: "2026-11-18 20:47:00"}
 os_release: |
   PRETTY_NAME="Ubuntu {point} LTS"
   NAME="Ubuntu"
@@ -37,6 +95,7 @@ issue_net: "Ubuntu {point} LTS\n"
 openssh:
   version: "OpenSSH_9.6p1 Ubuntu-3ubuntu13.{n}"
   n: [4, 13]
+  n_dates: [[4, 2024-07-01], [5, 2024-08-20], [7, 2025-02-18], [8, 2025-04-07], [11, 2025-06-25], [13, 2025-10-01]]
   openssl: "OpenSSL 3.0.13 30 Jan 2024"
 hash: yescrypt
 merged_usr: true

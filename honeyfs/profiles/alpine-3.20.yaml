@@ -7,14 +7,64 @@ description: Alpine Linux 3.20 (OpenRC, musl, BusyBox userland)
 roles: [web-server, database-server, file-server, mail-server, ci-server]
 name: Alpine Linux
 version_id: "3.20"
+# point releases: a host reports the newest one published before its last update
 releases:
-  - {point: "3.20.3", date: 2024-09-06, abi: [50, 54]}
-  - {point: "3.20.6", date: 2025-02-14, abi: [74, 78]}
+  - {point: "3.20.1", date: 2024-06-18}
+  - {point: "3.20.2", date: 2024-07-22}
+  - {point: "3.20.3", date: 2024-09-06}
+  - {point: "3.20.4", date: 2025-01-08}
+  - {point: "3.20.6", date: 2025-02-14}
+  - {point: "3.20.7", date: 2025-07-15}
 kernel:
-  release: "6.6.{abi}-0-lts"
+  release: "6.6.{sub}-0-lts"
   build: "#1-Alpine SMP PREEMPT_DYNAMIC {date:%a, %d %b %Y %H:%M:%S +0000}"
   gcc: "gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, GNU ld (GNU Binutils) 2.42"
   builder: "buildozer@build-3-20-x86_64"
+# kernel builds: one row per published package, so a version always has the same
+# build number and date; the persona runs the newest one installed before its last boot
+kernels:
+  - {sub: 31, date: "2024-05-22 18:48:15"}
+  - {sub: 32, date: "2024-06-01 11:00:40"}
+  - {sub: 34, date: "2024-06-18 03:16:30"}
+  - {sub: 36, date: "2024-06-29 18:32:43"}
+  - {sub: 41, date: "2024-07-20 00:43:03"}
+  - {sub: 44, date: "2024-08-05 19:53:48"}
+  - {sub: 47, date: "2024-08-21 10:56:03"}
+  - {sub: 49, date: "2024-09-06 11:24:09"}
+  - {sub: 52, date: "2024-09-20 07:51:08"}
+  - {sub: 54, date: "2024-10-06 01:55:17"}
+  - {sub: 58, date: "2024-10-24 21:05:12"}
+  - {sub: 60, date: "2024-11-10 18:07:30"}
+  - {sub: 63, date: "2024-11-24 19:58:50"}
+  - {sub: 66, date: "2024-12-16 01:32:29"}
+  - {sub: 69, date: "2025-01-08 00:06:22"}
+  - {sub: 72, date: "2025-01-19 07:16:25"}
+  - {sub: 74, date: "2025-01-25 10:24:46"}
+  - {sub: 78, date: "2025-02-19 04:24:37"}
+  - {sub: 80, date: "2025-03-01 06:55:24"}
+  - {sub: 83, date: "2025-03-15 03:16:51"}
+  - {sub: 85, date: "2025-03-30 04:40:05"}
+  - {sub: 87, date: "2025-04-12 14:31:00"}
+  - {sub: 89, date: "2025-05-04 15:10:46"}
+  - {sub: 92, date: "2025-05-24 00:01:31"}
+  - {sub: 94, date: "2025-06-12 10:45:12"}
+  - {sub: 96, date: "2025-07-08 11:41:53"}
+  - {sub: 99, date: "2025-07-19 04:46:10"}
+  - {sub: 101, date: "2025-08-03 19:12:12"}
+  - {sub: 103, date: "2025-08-30 01:33:05"}
+  - {sub: 106, date: "2025-09-21 21:07:21"}
+  - {sub: 109, date: "2025-10-04 20:07:40"}
+  - {sub: 112, date: "2025-10-17 10:53:50"}
+  - {sub: 114, date: "2025-10-31 04:12:10"}
+  - {sub: 117, date: "2025-11-18 08:43:14"}
+  - {sub: 119, date: "2025-12-04 05:30:26"}
+  - {sub: 122, date: "2025-12-18 05:02:46"}
+  - {sub: 124, date: "2026-01-05 14:39:36"}
+  - {sub: 127, date: "2026-01-21 16:35:42"}
+  - {sub: 129, date: "2026-02-04 22:57:47"}
+  - {sub: 132, date: "2026-02-22 09:57:43"}
+  - {sub: 134, date: "2026-03-10 01:55:45"}
+  - {sub: 137, date: "2026-03-24 14:31:59"}
 os_release: |
   NAME="Alpine Linux"
   ID=alpine
@@ -29,7 +79,7 @@ busybox: "1.36.1"
 openssh:
   version: "OpenSSH_9.7p1"
   n: [0, 0]
-  openssl: "OpenSSL 3.3.2 3 Sep 2024"
+  openssl: [["OpenSSL 3.3.1 4 Jun 2024", 2024-06-18], ["OpenSSL 3.3.2 3 Sep 2024", 2024-09-06], ["OpenSSL 3.3.3 11 Feb 2025", 2025-02-14], ["OpenSSL 3.3.4 1 Jul 2025", 2025-07-15]]
 hash: sha512
 merged_usr: false
 log_format: busybox

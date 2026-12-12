@@ -6,7 +6,10 @@ server: true
 product: Windows Server 2022 Standard
 edition_id: ServerStandard
 build: 20348
-ubr: [2031, 3091]
+# cumulative updates: (UBR, release date) anchors; the UBR at a date is interpolated between
+# the monthly Patch Tuesdays and stops at end_of_updates; the persona reports the UBR of its last update
+ga: 2021-08-18
+ubr: [[2031, 2023-10-10], [3091, 2025-01-14], [4294, 2025-10-14]]
 display_version: "21H2"
 dotnet: "4.8"
 powershell: "5.1.20348"

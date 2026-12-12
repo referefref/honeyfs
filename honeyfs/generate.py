@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
@@ -128,6 +129,7 @@ def build_content(seed, out: Path, sources: list, now: Optional[int] = None, siz
             fp.parent.mkdir(parents=True, exist_ok=True)
             fp.write_text(text, encoding="utf-8", newline="\n")
         (d / "redis" / "seed.redis").write_text(dbsrc.redis_commands(ds, org, r.child("redis")), encoding="utf-8", newline="\n")
+        _stamp_dumps(d, org.now, r.child("db-times"))
         results["db"] = {"databases": list(ds), "rows": sum(len(rows) for tables in ds.values() for _, _, rows in tables), "path": str(d)}
     if "mail" in sources:
         t = Tree()
@@ -155,9 +157,28 @@ def build_content(seed, out: Path, sources: list, now: Optional[int] = None, siz
         exporters.finalise_dir_mtimes(t, org.now)
         exporters.export_dir(t, base / "git", base / "git.meta.json", extra_meta={"now": org.now})
         results["git"] = {"repos": len(org.projects[: max(1, szc["projects"])]), "path": str(base / "git")}
+    # the content folder itself: when its newest source folder was created, not today
+    stamps = [os.stat(base / n).st_mtime for n in ALL_SOURCES if (base / n).is_dir()]
+    if stamps:
+        ts = int(max(stamps))
+        os.utime(base, (ts, ts))
     (Path(out) / "org.json").write_text(json.dumps(org.to_json(), indent=1, default=str), encoding="utf-8")
     results["lures"] = book.records
     return results
+
+
+def _stamp_dumps(root: Path, now: int, r: Rng) -> None:
+    """Database exports carry the time of a nightly dump in the world's timeline and folders the time
+    of the dump that created them, so nothing shows the generation date or 1970."""
+    when = (now - r.randint(1, 6) * DAY) // DAY * DAY + r.randint(1, 4) * 3600 + r.randint(0, 3599)
+    for dirpath, dirnames, filenames in sorted(os.walk(root), key=lambda x: -len(x[0])):
+        dp = Path(dirpath)
+        for n in sorted(filenames):
+            ts = when + r.randint(5, 900)
+            os.utime(dp / n, (ts, ts))
+        times = [int(os.stat(dp / n).st_mtime) for n in filenames + dirnames]
+        ts = min(times) if times else when
+        os.utime(dp, (ts, ts))
 
 
 def _now() -> int:
@@ -200,7 +221,8 @@ def write_outputs(res: Result, out: Path, exports: list, cowrie_prefix: Optional
                 "generated_for": p.now, "lures": res.lures.records,
                 "userdb_passwords": p.extra.get("passwords", [])[:3],
                 "documents": {"llm": res.doc_stats.llm_ok, "offline": res.doc_stats.offline,
-                              "llm_rejected": res.doc_stats.llm_rejected, "llm_failed": res.doc_stats.llm_failed}}
+                              "llm_rejected": res.doc_stats.llm_rejected, "llm_failed": res.doc_stats.llm_failed,
+                              "llm_budget_exhausted": res.doc_stats.llm_budget, "replies_rejected": res.doc_stats.replies_rejected}}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     outputs["manifest"] = str(out / "manifest.json")
     return outputs
